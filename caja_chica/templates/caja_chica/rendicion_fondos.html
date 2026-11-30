@@ -33,14 +33,11 @@
     
     .paper-doc { background: #ffffff; width: 21.59cm; min-height: 27.94cm; padding: 1.5cm; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid #94a3b8; margin: 0 auto; font-family: 'Segoe UI', Arial, sans-serif; color: #000; box-sizing: border-box; position: relative; }
     
-    /* ENCABEZADO */
-    .header-doc { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #1f4e79; padding-bottom: 10px; }
-    .text-area { flex: 1; text-align: left; }
-    .text-area h2 { margin: 0 0 3px 0; font-size: 15px; font-weight: 800; color: #1f4e79; line-height: 1.2; }
-    .text-area p { margin: 2px 0; font-size: 11px; color: #333; font-weight: 600; line-height: 1.2;}
-    
-    .logo-area { flex: 0 0 auto; text-align: right; display: flex; align-items: center; }
-    .logo-area img { height: 65px; width: auto; max-width: 130px; object-fit: contain; }
+    /* ENCABEZADO (SOLO LOGO A LA IZQUIERDA) */
+    .header-doc { display: flex; justify-content: flex-start; align-items: center; margin-bottom: 15px; border-bottom: 2px solid #1f4e79; padding-bottom: 10px; }
+    .logo-area { flex: 0 0 auto; text-align: left; display: flex; align-items: center; justify-content: flex-start; }
+    .logo-area img { height: 65px; width: auto; max-width: 300px; object-fit: contain; }
+    .logo-area h2 { margin: 0; font-size: 15px; font-weight: 800; color: #1f4e79; line-height: 1.2; }
 
     /* BARRA AMARILLA DEL TÍTULO */
     .barra-titulo { background-color: #fef08a; border: 1px solid #000; text-align: center; padding: 6px; font-weight: 800; font-size: 14px; color: #1f4e79; margin: 0 0 10px 0; letter-spacing: 1px; }
@@ -68,8 +65,29 @@
     .tabla-totales .monto-total { text-align: right; background: #fff; }
     .tabla-totales .bg-gris { background: #e2e8f0; color: #000; }
     
-    .input-prestamo { width: 100%; height: 100%; border: none; background: transparent; text-align: right; font-weight: bold; font-size: 11px; outline: none; font-family: 'Segoe UI', Arial, sans-serif; }
-    .input-prestamo:focus { background: #fef9c3; }
+    .input-prestamo { 
+        width: 100%; 
+        height: 100%; 
+        border: none; 
+        background: transparent; 
+        text-align: right; 
+        font-weight: bold; 
+        font-size: 11px; 
+        line-height: 1.1;
+        outline: none; 
+        padding: 3px 6px;
+        margin: 0;
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Arial, sans-serif; 
+        -moz-appearance: textfield;
+    }
+    .input-prestamo::-webkit-outer-spin-button,
+    .input-prestamo::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+    .input-prestamo:not([readonly]) { background: #fefce8; }
+    .input-prestamo:not([readonly]):focus { background: #fef08a; }
 
     /* FIRMAS */
     .firmas { clear: both; display: flex; justify-content: space-around; margin-top: 150px; page-break-inside: avoid; }
@@ -83,7 +101,7 @@
         .right-panel { padding: 0; background: #fff; border: none; overflow: visible; display: block; }
         .split-layout { display: block; height: auto; background: #fff; padding: 0; }
         .paper-doc { box-shadow: none; border: none; margin: 0; width: 100%; min-height: 100vh; padding: 1cm; }
-        
+        .input-prestamo { background: transparent !important; }
         .tabla-detalle thead { display: table-header-group; }
         .tabla-detalle tr { page-break-inside: avoid; }
     }
@@ -100,7 +118,7 @@
             <a href="#" class="toolbar-btn" id="btn-vincular" title="Vincular Recibos" onclick="vincularSeleccion()" style="opacity: 0.3; pointer-events: none;">➕</a>
             
             <button type="submit" form="form-guardar-rendicion" class="toolbar-btn" id="btn-guardar" title="Guardar Cambios" style="opacity: 0.3; pointer-events: none;">💾</button>
-            <button type="submit" form="form-cerrar-rendicion" class="toolbar-btn" id="btn-cerrar" title="Cerrar Rendición" style="opacity: 0.3; pointer-events: none;" onclick="return confirm('¿Estás seguro de CERRAR esta rendición?');">✅</button>
+            <button type="button" class="toolbar-btn" id="btn-cerrar" title="Cerrar Rendición" style="opacity: 0.3; pointer-events: none;" onclick="confirmarYCerrarRendicion()">✅</button>
             <a href="#" class="toolbar-btn" id="btn-revertir" title="Revertir Rendición" onclick="revertirSeleccion()" style="color: #dc2626; font-weight: bold; opacity: 0.3; pointer-events: none;">↩️</a>
         </div>
         
@@ -115,7 +133,7 @@
                     <div style="flex-grow: 1; text-align: center; font-size: 9px; color: #475569; white-space: nowrap;">
                         S: {{ sol.importe_solicitado|intcomma }} | 
                         G: <span style="color: #d97706;">{{ sol.total_gastado|intcomma }}</span> | 
-                        Sal: <span style="color: {% if sol.saldo_actual > 0 %}#059669{% else %}#dc2626{% endif %}; font-weight: bold;">{{ sol.saldo_actual|intcomma }}</span>
+                        Sal: <span style="color: {% if sol.saldo_actual >= 0 %}#059669{% else %}#dc2626{% endif %}; font-weight: bold;">{{ sol.saldo_actual|intcomma }}</span>
                     </div>
                     
                     <div style="min-width: 45px; text-align: right;">
@@ -135,18 +153,21 @@
             
             <form method="POST" id="form-cerrar-rendicion" action="{% url 'cerrar_rendicion' solicitud_sel.id %}" style="display: none;">
                 {% csrf_token %}
+                <input type="hidden" name="rendido_de" id="cerrar_rendido_de">
+                <input type="hidden" name="rendido_a" id="cerrar_rendido_a">
+                <input type="hidden" name="saldo_anterior" id="cerrar_saldo_anterior">
+                <input type="hidden" name="prestamo_tercero" id="cerrar_prestamo_tercero">
             </form>
 
             <div class="paper-doc">
                 
                 <div class="header-doc">
-                    <div class="text-area">
-                        <h2>{{ config_empresa.nombre|default:"NOMBRE DE LA EMPRESA" }}</h2>
-                        <p>NIT: {{ config_empresa.nit|default:"123456789" }}</p>
-                        <p>{{ config_empresa.direccion|default:"DIRECCION DE LA EMPRESA" }}</p>
-                    </div>
                     <div class="logo-area">
-                        {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
+                        {% if config_empresa.logo %}
+                            <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                        {% else %}
+                            <h2>{{ config_empresa.nombre|default:"NOMBRE DE LA EMPRESA" }}</h2>
+                        {% endif %}
                     </div>
                 </div>
 
@@ -162,8 +183,7 @@
                         <tr>
                             <td class="label">DE:</td>
                             <td class="value">
-                                <!-- 🔥 FORZANDO EL NOMBRE Y APELLIDO AQUÍ 🔥 -->
-                                <input type="text" name="rendido_de" 
+                                <input type="text" name="rendido_de" id="in_rendido_de"
                                        value="{% if solicitud_sel.solicitante.first_name or solicitud_sel.solicitante.last_name %}{{ solicitud_sel.solicitante.first_name }} {{ solicitud_sel.solicitante.last_name }}{% else %}{{ solicitud_sel.rendido_de|default:solicitud_sel.solicitante.username }}{% endif %}" 
                                        class="input-edit" {% if solicitud_sel.estado == 'rendida' %}readonly{% endif %}>
                             </td>
@@ -172,11 +192,11 @@
                         <tr>
                             <td class="label">A:</td>
                             <td class="value">
-                                <input type="text" name="rendido_a" value="{{ solicitud_sel.rendido_a }}" class="input-edit" {% if solicitud_sel.estado == 'rendida' %}readonly{% endif %}>
+                                <input type="text" name="rendido_a" id="in_rendido_a" value="{{ solicitud_sel.rendido_a }}" class="input-edit" {% if solicitud_sel.estado == 'rendida' %}readonly{% endif %}>
                             </td>
                         </tr>
                         <tr><td class="label">FECHA DE DESEMBOLSO:</td><td class="value">{{ solicitud_sel.fecha_solicitud|date:"d/m/Y" }}</td></tr>
-                        <tr><td class="label">Nº CHEQUE / TRANSF.:</td><td class="value">Efectivo</td></tr>
+                        <tr><td class="label">Nº CHEQUE / TRANSF.:</td><td class="value">TRANSFERENCIA BANCARIA</td></tr>
                         <tr><td class="label">MONTO ASIGNADO:</td><td class="value">Bs. {{ solicitud_sel.importe_solicitado|floatformat:2|intcomma }}</td></tr>
                     </table>
 
@@ -215,20 +235,29 @@
                             </tr>
                             <tr>
                                 <td class="label-total">SALDO RENDICIÓN ANTERIOR:</td>
-                                <td class="monto-total">{{ solicitud_sel.saldo_anterior|floatformat:2|intcomma }}</td>
+                                <td class="monto-total" style="padding: 0;">
+                                    <input type="number" step="0.01" name="saldo_anterior" id="in_saldo_anterior"
+                                           value="{{ solicitud_sel.saldo_anterior|default:0|stringformat:'.2f' }}" 
+                                           class="input-prestamo"
+                                           oninput="recalcularSaldoCajaChica()"
+                                           onblur="formatearInputDecimal(this)"
+                                           {% if solicitud_sel.estado == 'rendida' %}readonly{% endif %}>
+                                </td>
                             </tr>
                             <tr>
                                 <td class="label-total">PRÉSTAMOS DE TERCERO:</td>
                                 <td class="monto-total" style="padding: 0;">
-                                    <input type="number" step="0.01" name="prestamo_tercero" 
-                                           value="{{ solicitud_sel.prestamo_tercero|default:'0' }}" 
+                                    <input type="number" step="0.01" name="prestamo_tercero" id="in_prestamo_tercero"
+                                           value="{{ solicitud_sel.prestamo_tercero|default:0|stringformat:'.2f' }}" 
                                            class="input-prestamo"
+                                           oninput="recalcularSaldoCajaChica()"
+                                           onblur="formatearInputDecimal(this)"
                                            {% if solicitud_sel.estado == 'rendida' %}readonly{% endif %}>
                                 </td>
                             </tr>
                             <tr>
                                 <td class="label-total bg-gris">SALDO CAJA CHICA:</td>
-                                <td class="monto-total bg-gris">
+                                <td class="monto-total bg-gris" id="lbl_saldo_caja_chica">
                                     {% if solicitud_sel.estado == 'rendida' %}
                                         {{ solicitud_sel.saldo_final|floatformat:2|intcomma }}
                                     {% else %}
@@ -244,7 +273,6 @@
                     <div class="firma-bloque">
                         <div class="firma-linea"></div>
                         RESPONSABLE CAJA CHICA<br>
-                        <!-- 🔥 FORZANDO EL NOMBRE Y APELLIDO EN LA FIRMA 🔥 -->
                         <div class="firma-nombre">
                             {% if solicitud_sel.solicitante.first_name or solicitud_sel.solicitante.last_name %}
                                 {{ solicitud_sel.solicitante.first_name }} {{ solicitud_sel.solicitante.last_name }}
@@ -283,12 +311,62 @@
                 document.getElementById('btn-cerrar').style.opacity = '1';
                 document.getElementById('btn-cerrar').style.pointerEvents = 'auto';
 
+                recalcularSaldoCajaChica();
             } else if (estado === 'rendida') {
                 document.getElementById('btn-revertir').style.opacity = '1';
                 document.getElementById('btn-revertir').style.pointerEvents = 'auto';
             }
         }
     });
+
+    function formatearMonedaBO(num) {
+        const negativo = num < 0;
+        const absNum = Math.abs(num).toFixed(2);
+        const partes = absNum.split('.');
+        partes[0] = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return (negativo ? '-' : '') + partes.join(',');
+    }
+
+    function formatearInputDecimal(input) {
+        if (input.readOnly) return;
+        const val = parseFloat(String(input.value).replace(',', '.'));
+        input.value = isNaN(val) ? '0.00' : val.toFixed(2);
+        recalcularSaldoCajaChica();
+    }
+
+    function recalcularSaldoCajaChica() {
+        const montoAsignado = parseFloat("{{ solicitud_sel.importe_solicitado|default:0|stringformat:'.2f' }}") || 0;
+        const totalGastos = parseFloat("{{ total_gastado|default:0|stringformat:'.2f' }}") || 0;
+
+        const inputAnterior = document.getElementById('in_saldo_anterior');
+        const inputPrestamo = document.getElementById('in_prestamo_tercero');
+        const celdaSaldo = document.getElementById('lbl_saldo_caja_chica');
+
+        if (!inputAnterior || !inputPrestamo || !celdaSaldo) return;
+
+        const saldoAnterior = parseFloat(String(inputAnterior.value).replace(',', '.')) || 0;
+        const prestamoTercero = parseFloat(String(inputPrestamo.value).replace(',', '.')) || 0;
+
+        // Monto Asignado - Total Gastos + Saldo Rendición Anterior + Préstamos de Tercero
+        const saldoFinal = montoAsignado - totalGastos + saldoAnterior + prestamoTercero;
+        celdaSaldo.textContent = formatearMonedaBO(saldoFinal);
+    }
+
+    function confirmarYCerrarRendicion() {
+        if (!confirm('¿Estás seguro de CERRAR esta rendición?')) return;
+
+        const inputDe = document.getElementById('in_rendido_de');
+        const inputA = document.getElementById('in_rendido_a');
+        const inputAnterior = document.getElementById('in_saldo_anterior');
+        const inputPrestamo = document.getElementById('in_prestamo_tercero');
+
+        if (inputDe) document.getElementById('cerrar_rendido_de').value = inputDe.value;
+        if (inputA) document.getElementById('cerrar_rendido_a').value = inputA.value;
+        if (inputAnterior) document.getElementById('cerrar_saldo_anterior').value = inputAnterior.value || '0.00';
+        if (inputPrestamo) document.getElementById('cerrar_prestamo_tercero').value = inputPrestamo.value || '0.00';
+
+        document.getElementById('form-cerrar-rendicion').submit();
+    }
 
     function imprimirSeleccion() {
         const solId = "{{ solicitud_sel.id|default:'' }}";

@@ -73,11 +73,10 @@
     .paper-doc input, .paper-doc select, .paper-doc label, .paper-doc h1, .paper-doc h2, .paper-doc h3, .paper-doc textarea { text-transform: uppercase !important; }
     .paper-doc { background: #ffffff; width: 100%; max-width: 800px; padding: 30px 40px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); border: 1px solid #94a3b8; margin: 0 auto; position: relative; }
     
-    .header-doc { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px; border-bottom: 2px solid #1f4e79; padding-bottom: 10px; }
-    .logo-area { flex: 1; display: flex; align-items: center; gap: 15px; }
-    .logo-area img { height: 65px; width: auto; max-width: 120px; object-fit: contain; }
+    .header-doc { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #1f4e79; padding-bottom: 10px; }
+    .logo-area { flex: 1; display: flex; align-items: center; }
+    .logo-area img { height: 62px; width: auto; max-width: 230px; object-fit: contain; }
     .logo-area h2 { margin: 0; font-size: 14px; font-weight: 800; color: #1f4e79; line-height: 1.2; }
-    .logo-area p { margin: 2px 0; font-size: 9px; color: #333; font-weight: 600;}
     
     .titulo-area { flex: 0 0 auto; text-align: center; padding: 0 15px; }
     .titulo-area h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 1px;}
@@ -139,7 +138,7 @@
        ESTILOS DE LA VENTANA MODAL (PARA EL RANGO)
        ========================================================= */
     .modal-overlay {
-        display: none; /* Oculto por defecto */
+        display: none;
         position: fixed;
         top: 0; left: 0; width: 100%; height: 100%;
         background: rgba(0,0,0,0.5);
@@ -316,12 +315,11 @@
         <div class="paper-doc">
             <div class="header-doc">
                 <div class="logo-area">
-                    {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
-                    <div>
+                    {% if config_empresa.logo %}
+                        <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                    {% else %}
                         <h2>{{ config_empresa.nombre }}</h2>
-                        <p>NIT: {{ config_empresa.nit }}</p>
-                        <p>{{ config_empresa.direccion }}</p>
-                    </div>
+                    {% endif %}
                 </div>
                 <div class="titulo-area">
                     <h1>SOLICITUD DE FONDOS</h1>
@@ -360,7 +358,6 @@
 
                 <div class="fila-doc">
                     <label>Solicitante:</label>
-                    <!-- 🔥 MODIFICADO: Ahora usa el nombre completo del usuario logueado -->
                     <input type="text" name="solicitante_nombre" list="lista_usuarios" 
                            value="{% if solicitud_editar %}{{ solicitud_editar.solicitante.get_full_name|default:solicitud_editar.solicitante.username }}{% else %}{{ user.get_full_name|default:user.username }}{% endif %}" 
                            placeholder="Escriba o seleccione" {% if accion != 'editar_solicitud' and accion != 'nueva_solicitud' %}readonly{% endif %} autocomplete="off">
@@ -396,7 +393,6 @@
                     <div class="firma-block">
                         <div class="firma-linea"></div>
                         <div class="firma-texto">Firma del Solicitante</div>
-                        <!-- 🔥 MODIFICADO: Nombre completo en la firma -->
                         <div class="firma-nombre">{% if solicitud_editar %}{{ solicitud_editar.solicitante.get_full_name|default:solicitud_editar.solicitante.username }}{% else %}{{ user.get_full_name|default:user.username }}{% endif %}</div>
                     </div>
                     <div class="firma-block">
@@ -429,12 +425,11 @@
                 
                 <div class="header-doc">
                     <div class="logo-area">
-                        {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
-                        <div>
+                        {% if config_empresa.logo %}
+                            <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                        {% else %}
                             <h2>{{ config_empresa.nombre }}</h2>
-                            <p>NIT: {{ config_empresa.nit }}</p>
-                            <p>{{ config_empresa.direccion }}</p>
-                        </div>
+                        {% endif %}
                     </div>
                     <div class="titulo-area">
                         <h1>RECIBO - PAGOS</h1>
@@ -442,7 +437,7 @@
                     </div>
                     <div class="monto-box">
                         <label>MONTO PAGADO</label>
-                        <input type="text" id="in_monto_top" class="monto-input-top" value="{{ recibo_editar.total_pagado|default:'' }}" oninput="syncMontoTop()" {% if accion != 'editar' and accion != 'nuevo' %}readonly{% endif %}>
+                        <input type="text" id="in_monto_top" class="monto-input-top" value="{{ recibo_editar.total_pagado|default:'' }}" oninput="syncMontoTop(false)" onblur="formatearMontoTop()" {% if accion != 'editar' and accion != 'nuevo' %}readonly{% endif %}>
                     </div>
                 </div>
 
@@ -456,7 +451,6 @@
                 <div class="fila-doble">
                     <div class="fila-doc" style="flex: 2;">
                         <label>Pagado a:</label>
-                        <!-- 🔥 MODIFICADO: Ahora llena el campo con el nombre completo del usuario logueado si es un recibo nuevo -->
                         <input type="text" name="tercero_nombre" value="{% if recibo_editar %}{{ recibo_editar.tercero_nombre }}{% else %}{{ request.user.get_full_name|default:request.user.username }}{% endif %}" required {% if accion != 'editar' and accion != 'nuevo' %}readonly{% endif %}>
                     </div>
                     <div class="fila-doc" style="flex: 1;">
@@ -478,7 +472,7 @@
                 <div class="bloques-totales-row">
                     <div class="bloque-total">
                         <label>A cuenta:</label>
-                        <input type="text" name="imp_total" id="in_imp_total" value="{{ recibo_editar.total_bruto|default:'' }}" oninput="calcular()" {% if accion != 'editar' and accion != 'nuevo' %}readonly{% endif %}>
+                        <input type="text" name="imp_total" id="in_imp_total" value="{{ recibo_editar.total_bruto|default:'' }}" oninput="calcular(true)" onblur="formatearImpTotal()" {% if accion != 'editar' and accion != 'nuevo' %}readonly{% endif %}>
                     </div>
                     <div class="bloque-total">
                         <label>Saldo:</label>
@@ -497,7 +491,7 @@
                     </div>
                     <div class="control-group">
                         <label>Retención:</label>
-                        <select name="tipo_retencion" id="sel_retencion" onchange="calcular()" {% if accion != 'editar' and accion != 'nuevo' %}disabled{% endif %}>
+                        <select name="tipo_retencion" id="sel_retencion" onchange="calcular(true)" {% if accion != 'editar' and accion != 'nuevo' %}disabled{% endif %}>
                             <option value="ninguna" {% if recibo_editar.tipo_retencion == 'ninguna' or not recibo_editar %}selected{% endif %}>No Aplica</option>
                             <option value="servicios" {% if recibo_editar.tipo_retencion == 'servicios' %}selected{% endif %}>Servicios (13% + 3%)</option>
                             <option value="bienes" {% if recibo_editar.tipo_retencion == 'bienes' %}selected{% endif %}>Bienes (5% + 3%)</option>
@@ -604,15 +598,30 @@
 
         const montoTop = document.getElementById('in_monto_top');
         if (montoTop && montoTop.value) {
-            syncMontoTop();
+            syncMontoTop(true);
         } else {
             const impTotal = document.getElementById('in_imp_total');
-            if (impTotal && impTotal.value) calcular();
+            if (impTotal && impTotal.value) calcular(true);
         }
         
         const montoSol = document.getElementById('in_monto_sol');
         if (montoSol && montoSol.value.trim() !== '') calcularLiteral();
     });
+
+    function parsearNumero(str) {
+        if (!str) return 0;
+        let limpio = String(str).trim();
+        if (limpio.includes(',') && limpio.includes('.')) {
+            if (limpio.lastIndexOf(',') > limpio.lastIndexOf('.')) {
+                limpio = limpio.replace(/\./g, '').replace(',', '.');
+            } else {
+                limpio = limpio.replace(/,/g, '');
+            }
+        } else if (limpio.includes(',')) {
+            limpio = limpio.replace(',', '.');
+        }
+        return parseFloat(limpio) || 0;
+    }
 
     function numeroALetras(num) {
         const unidades = ['', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
@@ -633,13 +642,13 @@
     function calcularLiteral() {
         let montoSolStr = document.getElementById('in_monto_sol').value;
         if (!montoSolStr) { document.getElementById('lbl_literal_sol').value = ''; return; }
-        let montoSol = parseFloat(montoSolStr.replace(',', '.')) || 0;
+        let montoSol = parsearNumero(montoSolStr);
         document.getElementById('lbl_literal_sol').value = numeroALetras(montoSol);
     }
 
-    function calcular() {
+    function calcular(formatearTop = true) {
         let brutoStr = document.getElementById('in_imp_total').value;
-        let bruto = parseFloat(brutoStr.replace(',', '.')) || 0; 
+        let bruto = parsearNumero(brutoStr); 
         
         let tipoRet = document.getElementById('sel_retencion').value; 
         let retIva = 0, retIue = 0, retIt = 0, pagado = 0;
@@ -658,16 +667,18 @@
         
         document.getElementById('in_calc_total').value = bruto.toFixed(2); 
         document.getElementById('in_calc_pagado').value = pagado.toFixed(2);
-        
         document.getElementById('in_imp_pagado').value = pagado.toFixed(2); 
-        document.getElementById('in_monto_top').value = pagado.toFixed(2); 
+
+        if (formatearTop) {
+            document.getElementById('in_monto_top').value = pagado.toFixed(2);
+        }
         
         document.getElementById('lbl_literal').value = numeroALetras(pagado);
     }
 
-    function syncMontoTop() {
+    function syncMontoTop(formatearTop = false) {
         let pagadoTopStr = document.getElementById('in_monto_top').value;
-        let pagadoTop = parseFloat(pagadoTopStr.replace(',', '.')) || 0; 
+        let pagadoTop = parsearNumero(pagadoTopStr); 
         
         let tipoRet = document.getElementById('sel_retencion').value; 
         let bruto = pagadoTop;
@@ -679,7 +690,21 @@
         }
         
         document.getElementById('in_imp_total').value = bruto.toFixed(2); 
-        calcular(); 
+        calcular(formatearTop); 
+    }
+
+    function formatearMontoTop() {
+        const input = document.getElementById('in_monto_top');
+        if (!input || input.readOnly || input.value.trim() === '') return;
+        syncMontoTop(true);
+    }
+
+    function formatearImpTotal() {
+        const input = document.getElementById('in_imp_total');
+        if (!input || input.readOnly || input.value.trim() === '') return;
+        const val = parsearNumero(input.value);
+        input.value = val.toFixed(2);
+        calcular(true);
     }
 
     function toggleFactura() {

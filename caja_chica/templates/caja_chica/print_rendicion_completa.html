@@ -50,17 +50,31 @@
            ========================================= */
         .header-doc-rend { 
             display: flex; 
-            justify-content: space-between; 
+            justify-content: flex-start; 
             align-items: center; 
             margin-bottom: 15px; 
             border-bottom: 2px solid #1f4e79; 
             padding-bottom: 10px; 
         }
-        .header-doc-rend .text-area { flex: 1; text-align: left; }
-        .header-doc-rend .text-area h2 { margin: 0 0 3px 0; font-size: 15px; font-weight: 800; color: #1f4e79; line-height: 1.2; }
-        .header-doc-rend .text-area p { margin: 2px 0; font-size: 11px; color: #333; font-weight: 600; line-height: 1.2;}
-        .header-doc-rend .logo-area { flex: 0 0 auto; text-align: right; }
-        .header-doc-rend .logo-area img { height: 65px; width: auto; max-width: 130px; object-fit: contain; }
+        .header-doc-rend .logo-area { 
+            flex: 0 0 auto; 
+            display: flex; 
+            align-items: center; 
+            justify-content: flex-start; 
+            text-align: left; 
+        }
+        .header-doc-rend .logo-area img { 
+            height: 65px; 
+            width: auto; 
+            max-width: 300px; 
+            object-fit: contain; 
+        }
+        .header-doc-rend .logo-area h2 {
+            margin: 0;
+            font-size: 15px;
+            font-weight: 800;
+            color: #1f4e79;
+        }
 
         /* BARRA AMARILLA DEL TÍTULO (RENDICIÓN) */
         .barra-titulo { 
@@ -121,23 +135,35 @@
         .receipt-half .header-doc { 
             display: flex; 
             justify-content: space-between; 
-            align-items: flex-start; 
+            align-items: center; 
             margin-bottom: 8px; 
             border-bottom: 2px solid #1f4e79; 
             padding-bottom: 8px; 
+            position: relative;
         }
         
-        .receipt-half .logo-area { flex: 1; display: flex; align-items: center; gap: 12px; }
-        .receipt-half .logo-area img { height: 70px; width: auto; max-width: 130px; object-fit: contain; }
+        .receipt-half .logo-area { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-start; }
+        .receipt-half .logo-area img { 
+            height: 75px; 
+            width: auto; 
+            max-width: 350px; 
+            object-fit: contain; 
+        }
         .receipt-half .logo-area h2 { margin: 0; font-size: 14px; font-weight: 800; color: #1f4e79; line-height: 1.1; }
-        .receipt-half .logo-area p { margin: 1px 0; font-size: 10px; color: #333; font-weight: 600; }
         
-        .receipt-half .titulo-area { flex: 0 0 auto; text-align: center; padding: 0 10px; }
+        /* CENTRADO EXACTO RESPECTO A TODA LA HOJA */
+        .receipt-half .titulo-area { 
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center; 
+            white-space: nowrap;
+        }
         .receipt-half .titulo-area h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 1px; }
         .receipt-half .titulo-area h3 { margin: 2px 0 0 0; font-size: 14px; color: #dc2626; font-weight: bold; }
         .receipt-half .titulo-area .etiqueta { margin-top: 4px; font-size: 10px; color: #fff; background: #dc2626; padding: 2px 8px; border-radius: 3px; font-weight: bold; display: inline-block; }
 
-        .receipt-half .monto-box { flex: 1; display: flex; flex-direction: column; align-items: flex-end; }
+        .receipt-half .monto-box { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
         .receipt-half .monto-box label { font-size: 10px; font-weight: bold; color: #475569; margin-bottom: 1px; }
         .receipt-half .monto-input-top { font-size: 18px; font-weight: 800; color: #000; border: 2px solid #facc15; background: #fef9c3; padding: 3px 10px; width: 110px; text-align: right; }
 
@@ -197,19 +223,30 @@
             margin-bottom: 20px; 
             border-bottom: 2px solid #1f4e79; 
             padding-bottom: 10px; 
-            gap: 10px;
+            position: relative;
         }
         
-        .solicitud-page .logo-area { flex: 1; display: flex; align-items: center; gap: 10px; }
-        .solicitud-page .logo-area img { height: 70px; width: auto; max-width: 110px; object-fit: contain; }
-        .solicitud-page .logo-area h2 { margin: 0 0 2px 0; font-size: 13px; font-weight: 800; color: #1f4e79; line-height: 1.1; text-align: left; }
-        .solicitud-page .logo-area p { margin: 0; font-size: 9px; color: #333; font-weight: 600; text-align: left; line-height: 1.1; }
+        .solicitud-page .logo-area { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-start; }
+        .solicitud-page .logo-area img { 
+            height: 65px; 
+            width: auto; 
+            max-width: 300px; 
+            object-fit: contain; 
+        }
+        .solicitud-page .logo-area h2 { margin: 0; font-size: 13px; font-weight: 800; color: #1f4e79; line-height: 1.1; text-align: left; }
         
-        .solicitud-page .titulo-area { flex: 1; text-align: center; padding: 0 5px; white-space: nowrap; }
-        .solicitud-page .titulo-area h1 { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: 0.5px; }
+        /* CENTRADO EXACTO RESPECTO A TODA LA HOJA */
+        .solicitud-page .titulo-area { 
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center; 
+            white-space: nowrap; 
+        }
+        .solicitud-page .titulo-area h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
         .solicitud-page .titulo-area h3 { margin: 2px 0 0 0; font-size: 14px; color: #dc2626; font-weight: bold; }
         
-        .solicitud-page .monto-box { flex: 1; display: flex; flex-direction: column; align-items: flex-end; }
+        .solicitud-page .monto-box { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
         .solicitud-page .monto-box label { font-size: 10px; font-weight: bold; color: #475569; margin-bottom: 2px; }
         .solicitud-page .monto-input-top { font-size: 18px; font-weight: 800; color: #000; border: 2px solid #facc15; background: #fef9c3; padding: 4px 10px; width: 120px; text-align: right; outline: none; }
         
@@ -217,6 +254,7 @@
         .solicitud-page .fecha-col { display: flex; flex-direction: column; align-items: center; }
         .solicitud-page .fecha-col label { font-weight: 700; font-size: 10px; color: #1e3a8a; margin-bottom: 2px;}
         .solicitud-page .fecha-col input { text-align: center; border: 1px solid #94a3b8; background: #fef9c3; padding: 3px; font-weight: bold; font-size: 11px; outline: none; width: 50px; }
+        .solicitud-page .fecha-col input.input-lugar { width: 130px; }
         
         .solicitud-page .fila-doc { display: flex; align-items: flex-start; margin-bottom: 12px; width: 100%; }
         .solicitud-page .fila-doc label { font-weight: 700; font-size: 11px; color: #1e3a8a; width: 110px; flex-shrink: 0; padding-top: 3px; white-space: nowrap; }
@@ -252,13 +290,12 @@
         <div class="full-page">
             
             <div class="header-doc-rend">
-                <div class="text-area">
-                    <h2>{{ config_empresa.nombre }}</h2>
-                    <p>NIT: {{ config_empresa.nit }}</p>
-                    <p>{{ config_empresa.direccion }}</p>
-                </div>
                 <div class="logo-area">
-                    {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
+                    {% if config_empresa.logo %}
+                        <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                    {% else %}
+                        <h2>{{ config_empresa.nombre }}</h2>
+                    {% endif %}
                 </div>
             </div>
 
@@ -270,7 +307,6 @@
                 <tr>
                     <td class="label">DE:</td>
                     <td class="value">
-                        <!-- 🔥 FUERZA EL NOMBRE COMPLETO AQUÍ 🔥 -->
                         {% if solicitud.solicitante.first_name or solicitud.solicitante.last_name %}
                             {{ solicitud.solicitante.first_name }} {{ solicitud.solicitante.last_name }}
                         {% else %}
@@ -281,7 +317,7 @@
 
                 <tr><td class="label">A:</td><td class="value">{{ solicitud.rendido_a }}</td></tr>
                 <tr><td class="label">FECHA DE DESEMBOLSO:</td><td class="value">{{ solicitud.fecha_solicitud|date:"d/m/Y" }}</td></tr>
-                <tr><td class="label">Nº CHEQUE / TRANSF.:</td><td class="value">EFECTIVO</td></tr>
+                <tr><td class="label">Nº CHEQUE / TRANSF.:</td><td class="value">TRASNFERENCIA BANCARIA</td></tr>
                 <tr><td class="label">MONTO ASIGNADO:</td><td class="value">Bs. {{ solicitud.importe_solicitado }}</td></tr>
             </table>
 
@@ -324,7 +360,6 @@
                     <div class="firma-linea-rend"></div>
                     <div class="firma-texto-rend">RESPONSABLE CAJA CHICA</div>
                     <div class="firma-nombre-rend">
-                        <!-- 🔥 FUERZA EL NOMBRE COMPLETO EN LA FIRMA DEL PDF 🔥 -->
                         {% if solicitud.solicitante.first_name or solicitud.solicitante.last_name %}
                             {{ solicitud.solicitante.first_name }} {{ solicitud.solicitante.last_name }}
                         {% else %}
@@ -348,12 +383,11 @@
             
             <div class="header-doc">
                 <div class="logo-area">
-                    {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
-                    <div>
+                    {% if config_empresa.logo %}
+                        <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                    {% else %}
                         <h2>{{ config_empresa.nombre }}</h2>
-                        <p>NIT: {{ config_empresa.nit }}</p>
-                        <p>{{ config_empresa.direccion }}</p>
-                    </div>
+                    {% endif %}
                 </div>
                 <div class="titulo-area">
                     <h1>SOLICITUD DE FONDOS</h1>
@@ -366,7 +400,7 @@
             </div>
 
             <div class="tabla-fecha">
-                <div class="fecha-col"><label>Lugar</label><input type="text" value="{{ solicitud.lugar|default:'SANTA CRUZ' }}" readonly></div>
+                <div class="fecha-col"><label>Lugar</label><input type="text" class="input-lugar" value="{{ solicitud.lugar|default:'SANTA CRUZ' }}" readonly></div>
                 <div class="fecha-col"><label>Día</label><input type="text" value="{{ solicitud.fecha_solicitud|date:'d' }}" readonly></div>
                 <div class="fecha-col"><label>Mes</label><input type="text" value="{{ solicitud.fecha_solicitud|date:'m' }}" readonly></div>
                 <div class="fecha-col"><label>Año</label><input type="text" value="{{ solicitud.fecha_solicitud|date:'Y' }}" readonly></div>
@@ -374,7 +408,6 @@
 
             <div class="fila-doc">
                 <label>Solicitante:</label>
-                <!-- 🔥 FUERZA EL NOMBRE COMPLETO AQUÍ 🔥 -->
                 <input type="text" value="{% if solicitud.solicitante.first_name or solicitud.solicitante.last_name %}{{ solicitud.solicitante.first_name }} {{ solicitud.solicitante.last_name }}{% else %}{{ solicitud.solicitante.username }}{% endif %}" readonly>
             </div>
 
@@ -402,7 +435,6 @@
                 <div class="firma-block">
                     <div class="firma-linea"></div>
                     <div class="firma-texto">Firma del Solicitante</div>
-                    <!-- 🔥 FUERZA EL NOMBRE COMPLETO EN LA FIRMA DEL SOLICITANTE 🔥 -->
                     <div class="firma-nombre">{% if solicitud.solicitante.first_name or solicitud.solicitante.last_name %}{{ solicitud.solicitante.first_name }} {{ solicitud.solicitante.last_name }}{% else %}{{ solicitud.solicitante.username }}{% endif %}</div>
                 </div>
                 <div class="firma-block">
@@ -428,12 +460,11 @@
 
                 <div class="header-doc">
                     <div class="logo-area">
-                        {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
-                        <div>
+                        {% if config_empresa.logo %}
+                            <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                        {% else %}
                             <h2>{{ config_empresa.nombre }}</h2>
-                            <p>NIT: {{ config_empresa.nit }}</p>
-                            <p>{{ config_empresa.direccion }}</p>
-                        </div>
+                        {% endif %}
                     </div>
                     
                     <div class="titulo-area">

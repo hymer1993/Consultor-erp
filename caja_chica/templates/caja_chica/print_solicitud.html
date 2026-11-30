@@ -34,9 +34,9 @@
         }
         
         .logo-area img { 
-            height: 70px; /* 🔥 LOGO MÁS GRANDE Y VISIBLE 🔥 */
+            height: 75px; /* 🔥 LOGO MÁS GRANDE Y VISIBLE 🔥 */
             width: auto; 
-            max-width: 110px; 
+            max-width: 350px; 
             object-fit: contain; 
         }
         
@@ -149,12 +149,11 @@
             
             <div class="header-doc">
                 <div class="logo-area">
-                    {% if config_empresa.logo %}<img src="{{ config_empresa.logo.url }}" alt="Logo">{% endif %}
-                    <div>
+                    {% if config_empresa.logo %}
+                        <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                    {% else %}
                         <h2>{{ config_empresa.nombre }}</h2>
-                        <p>NIT: {{ config_empresa.nit }}</p>
-                        <p>{{ config_empresa.direccion }}</p>
-                    </div>
+                    {% endif %}
                 </div>
                 
                 <div class="titulo-area">

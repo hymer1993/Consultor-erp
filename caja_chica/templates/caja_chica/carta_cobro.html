@@ -12,7 +12,7 @@
     .left-panel { width: 280px; min-width: 280px; background: #fff; border: 1px solid #a0b0c0; display: flex; flex-direction: column; height: 100%; }
     
     .toolbar { background: #f0f0f0; padding: 4px 5px; border-bottom: 1px solid #a0b0c0; display: flex; gap: 2px; align-items: center; }
-    .toolbar-btn { background: transparent; border: 1px solid transparent; padding: 3px 6px; cursor: pointer; font-size: 16px; color: #000; border-radius: 3px; text-decoration: none; line-height: 1; display: flex; align-items: center; justify-content: center;}
+    .toolbar-btn { background: transparent; border: 1px solid transparent; padding: 3px 6px; cursor: pointer; font-size: 16px; color: #000; border-radius: 3px; text-decoration: none; line-height: 1; display: flex; align-items: center; justify-content: center; }
     .toolbar-btn:hover:not(:disabled) { border: 1px solid #a0b0c0; background: #fff; }
     .toolbar-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     
@@ -32,43 +32,53 @@
     .empty-state { display: flex; align-items: center; justify-content: center; height: 100%; color: #64748b; font-size: 13px; font-style: italic; }
 
     /* =========================================================
-       DISEÑO DE LA HOJA MEMBRETADA
+       DISEÑO DE LA HOJA MEMBRETADA (TAMAÑO CARTA EXACTO)
        ========================================================= */
     :root {
-        --rosa-fuerte: #D38B98;    
-        --azul-grisaceo: #7E8AB8;  
-        --rojo-iconos: #C85C6B;    
-        --azul-tablas: #2B3B75; 
+        --rosa-fuerte: #B51E32;    
+        --azul-grisaceo: #1B367C;  
+        --rojo-iconos: #B51E32;    
+        --azul-tablas: #1B367C; 
     }
 
     .page {
         background-color: #ffffff;
         width: 21.59cm;
         min-height: 27.94cm;
-        height: auto;
+        height: 27.94cm;
         position: relative;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
         flex-shrink: 0;
         font-family: Arial, Helvetica, sans-serif;
-        display: flex;
-        flex-direction: column;
+        overflow: hidden;
+        box-sizing: border-box;
     }
 
     /* MARCA DE AGUA DINÁMICA */
     .watermark {
-        position: absolute; top: 50%; left: 53%; width: 75%; height: 75%; transform: translate(-50%, -50%);
-        opacity: 0.10; object-fit: contain; pointer-events: none; z-index: 1;
+        position: absolute;
+        top: 48%;
+        left: 52%;
+        width: 72%;
+        height: 72%;
+        transform: translate(-50%, -50%);
+        opacity: 0.10;
+        object-fit: contain;
+        pointer-events: none;
+        z-index: 1;
     }
 
-    /* WRAPPER DEL CONTENIDO */
+    /* WRAPPER DEL CONTENIDO (CON RESERVA INFERIOR PARA NO TOCAR EL FOOTER) */
     .content-wrapper {
-        padding: 0.8cm 1.8cm 0 1.8cm; 
-        position: relative; z-index: 2; display: flex; flex-direction: column; flex-grow: 1;
+        padding: 0.7cm 1.6cm 2.4cm 1.6cm;
+        position: relative;
+        z-index: 2;
+        box-sizing: border-box;
     }
 
     /* ENCABEZADO DINÁMICO */
-    .header { margin-bottom: 10px; display: flex; flex-direction: column; align-items: flex-start; }
-    .logo-img { max-height: 65px; max-width: 250px; object-fit: contain; margin-bottom: 8px; }
+    .header { margin-bottom: 8px; display: flex; flex-direction: column; align-items: flex-start; }
+    .logo-img { max-height: 58px; max-width: 240px; object-fit: contain; margin-bottom: 5px; }
     .logo-text h1 { font-family: Arial, Helvetica, sans-serif; font-size: 24px; font-weight: bold; color: var(--azul-grisaceo); line-height: 1; margin-bottom: 2px; }
     .logo-text h2 { font-family: Arial, Helvetica, sans-serif; font-size: 11px; color: var(--rosa-fuerte); letter-spacing: 1px; font-weight: bold; }
     
@@ -76,25 +86,27 @@
         width: 100%; 
         height: 4px; 
         background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 25%, var(--azul-grisaceo) 25%, var(--azul-grisaceo) 100%); 
-        margin-top: 10px;
+        margin-top: 6px;
         display: block; 
     }
 
     /* CONTENIDO INTERNO */
-    .main-content { color: #000; font-size: 13px; line-height: 1.5; font-family: Arial, Helvetica, sans-serif; }
+    .main-content { color: #000; font-size: 12.5px; line-height: 1.4; font-family: Arial, Helvetica, sans-serif; }
     
     /* REFERENCIA SUBRAYADA A LA DERECHA */
     .texto-derecha { 
         text-align: right; 
-        margin-bottom: 15px; 
+        margin-bottom: 10px; 
         color: #000; 
         font-weight: bold; 
         text-decoration: underline; 
-        font-size: 13px;
+        font-size: 12.5px;
     }
+    .texto-derecha p { margin: 0; }
     
-    .texto-destinatario { margin-bottom: 0; line-height: 1.5; color: #000; }
-    .texto-parrafo { text-align: justify; margin-bottom: 15px; line-height: 1.5; color: #000; }
+    .texto-destinatario { margin-bottom: 0; line-height: 1.35; color: #000; }
+    .texto-destinatario p { margin: 0 0 2px 0; }
+    .texto-parrafo { text-align: justify; margin: 0 0 10px 0; line-height: 1.4; color: #000; }
 
     /* FECHA + DESTINATARIO + QR EN LA PARTE SUPERIOR */
     .encabezado-destinatario {
@@ -102,8 +114,8 @@
         justify-content: space-between;
         align-items: flex-start;
         gap: 15px;
-        margin-top: 10px; 
-        margin-bottom: 15px;
+        margin-top: 6px; 
+        margin-bottom: 10px;
         page-break-inside: avoid;
     }
 
@@ -113,18 +125,18 @@
     }
 
     .datos-destinatario > p {
-        margin-bottom: 3px;
+        margin: 0 0 2px 0;
     }
 
     .correlativo-carta {
         font-weight: bold;
         color: #000;
-        margin-bottom: 3px;
+        margin-bottom: 2px;
     }
 
-    /* CONTENEDOR DEL QR (UNIFICADO CON LA FUENTE GENERAL) */
+    /* CONTENEDOR DEL QR */
     .qr-superior {
-        width: 115px; 
+        width: 105px; 
         flex-shrink: 0;
         display: flex;
         flex-direction: column;
@@ -138,11 +150,11 @@
     }
 
     .qr-superior p {
-        font-size: 10px; 
+        font-size: 9.5px; 
         font-weight: bold;
         color: #000;
         text-transform: uppercase;
-        margin: 0 0 4px 0; 
+        margin: 0 0 3px 0; 
         line-height: 1.1;
         white-space: nowrap;
         display: block; 
@@ -151,7 +163,7 @@
     }
 
     .qr-img-container {
-        width: 115px; 
+        width: 105px; 
         height: auto;
         position: relative;
         background: #fff; 
@@ -171,27 +183,27 @@
     }
 
     /* TABLAS GENERALES */
-    table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: Arial, Helvetica, sans-serif; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-family: Arial, Helvetica, sans-serif; }
     th { 
-        background-color: var(--azul-tablas); color: #ffffff; padding: 6px 4px;
+        background-color: var(--azul-tablas); color: #ffffff; padding: 5px 4px;
         text-align: center; border: 1px solid #777; font-weight: normal; 
-        text-transform: uppercase !important; vertical-align: middle; 
+        text-transform: uppercase !important; vertical-align: middle; line-height: 1.15;
     }
     td { 
-        padding: 5px 4px !important; text-align: center; border: 1px solid #777; 
-        color: #000; text-transform: none !important; line-height: 1.3 !important; 
+        padding: 4px 5px !important; text-align: center; border: 1px solid #777; 
+        color: #000; text-transform: none !important; line-height: 1.25 !important; 
         vertical-align: middle; word-wrap: break-word;
     }
     .fila-total td { 
         background-color: #ffffff !important; font-weight: bold; 
-        color: var(--azul-tablas); font-size: 13px; 
+        color: var(--azul-tablas); font-size: 12px; 
     }
 
     /* SECCIÓN DE COBRO */
     .seccion-cobro {
         display: flex;
         gap: 15px;
-        margin-bottom: 15px;
+        margin-bottom: 10px;
         page-break-inside: avoid;
     }
     
@@ -216,8 +228,8 @@
         line-height: 1.15 !important;
     }
 
-    .seccion-cierre { margin-top: 0; margin-bottom: 15px; overflow: hidden; page-break-inside: avoid; }
-    .texto-cierre { font-size: 13px; color: #000; line-height: 1.5; text-align: justify; margin: 0; }
+    .seccion-cierre { margin-top: 0; margin-bottom: 8px; overflow: hidden; page-break-inside: avoid; }
+    .texto-cierre { font-size: 12.5px; color: #000; line-height: 1.4; text-align: justify; margin: 0; }
     .texto-cierre strong { color: var(--azul-tablas); }
 
     /* FIRMAS DINÁMICAS */
@@ -225,8 +237,8 @@
         display: flex; 
         flex-direction: column; 
         align-items: flex-start;
-        margin-bottom: 20px; 
-        margin-top: 25px;
+        margin-bottom: 0; 
+        margin-top: 38px; /* Baja el bloque de firma ~2 filas debajo de "Atentamente," */
         page-break-inside: avoid; 
         width: 100%;
     }
@@ -240,23 +252,26 @@
     .firma-wrapper {
         position: relative;
         width: 100%;
-        margin-bottom: 2px;
+        margin-bottom: 3px;
     }
 
     .firma-img { 
         position: absolute;
         bottom: -25px;
-        left: -45px;
-        max-height: 500px;
-        max-width: 250px; 
+        left: -48px;
+        height: 100px;       /* Fuerza un tamaño grande y visible de la firma */
+        max-height: 135px;
+        max-width: 310px; 
+        width: auto;
         object-fit: contain; 
+        mix-blend-mode: multiply; /* Transparenta el fondo blanco sobre la marca de agua */
         z-index: 2;
         pointer-events: none;
     }
 
     .linea-firma {
         border-bottom: 1.5px solid #000;
-        height: 80px;
+        height: 90px;        /* Da aire superior para que la firma grande no toque "Atentamente," */
         width: 100%;
     }
 
@@ -264,7 +279,7 @@
         position: absolute;
         right: -40px;
         bottom: -2px;
-        font-size: 11px;
+        font-size: 10.5px;
         font-weight: bold;
         color: #000;
         white-space: nowrap;
@@ -272,7 +287,7 @@
 
     .nombre-rep {
         font-weight: bold;
-        font-size: 11.5px;
+        font-size: 11px;
         color: #000;
         margin: 0;
         padding-top: 2px;
@@ -281,8 +296,8 @@
 
     .datos-firma-resto { 
         text-align: left; 
-        font-size: 11px; 
-        line-height: 1.3; 
+        font-size: 10.5px; 
+        line-height: 1.25; 
         color: #000; 
         margin-top: 0;
     }
@@ -292,24 +307,71 @@
     .datos-firma-resto .empresa-rep { font-weight: bold; }
 
     .texto-cc {
-        font-size: 10px;
+        font-size: 9.5px;
         color: #000;
-        margin-top: 15px;
+        margin-top: 10px;
     }
 
-    /* PIE DE PÁGINA */
+    /* =========================================================
+       PIE DE PÁGINA FIJO E INMOVIBLE EN LA BASE DE LA HOJA
+       ========================================================= */
     .footer { 
-        margin-top: auto; padding: 20px 1.8cm 20px 1.8cm; 
-        position: relative; z-index: 2; page-break-inside: avoid; 
+        position: absolute;
+        bottom: 16px;
+        left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 1.6cm 10px 1.6cm;
+        background-color: #ffffff;
+        z-index: 10;
     }
-    .footer-line { width: 100%; height: 4px; background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 22%, var(--azul-grisaceo) 22%, var(--azul-grisaceo) 100%); margin-bottom: 12px; }
-    .footer-content { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 5px; }
-    .footer-col { display: flex; align-items: flex-start; gap: 8px; width: 33%; font-size: 10px; color: var(--azul-grisaceo); line-height: 1.4; }
-    .footer-col svg { width: 22px; height: 22px; fill: none; stroke: var(--rojo-iconos); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .footer-line { 
+        width: 100%; 
+        height: 4px; 
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 22%, var(--azul-grisaceo) 22%, var(--azul-grisaceo) 100%); 
+        margin-bottom: 8px; 
+    }
+    .footer-content { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: flex-start; 
+        padding: 0 5px; 
+    }
+    .footer-col { 
+        display: flex; 
+        align-items: flex-start; 
+        gap: 7px; 
+        width: 33%; 
+        font-size: 9.5px; 
+        color: var(--azul-grisaceo); 
+        line-height: 1.35; 
+    }
+    .footer-col p { margin: 0; }
+    .footer-col svg { 
+        width: 20px; 
+        height: 20px; 
+        fill: none; 
+        stroke: var(--rojo-iconos); 
+        stroke-width: 1.5; 
+        stroke-linecap: round; 
+        stroke-linejoin: round; 
+        flex-shrink: 0; 
+        margin-top: 2px;
+    }
 
-    .bottom-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 16px; background-color: var(--rosa-fuerte); z-index: 999; }
+    .bottom-bar { 
+        position: absolute; 
+        bottom: 0; 
+        left: 0; 
+        width: 100%; 
+        height: 16px; 
+        background-color: var(--rosa-fuerte); 
+        z-index: 20; 
+    }
 
-    /* CONFIGURACIÓN DE IMPRESIÓN */
+    /* =========================================================
+       CONFIGURACIÓN DE IMPRESIÓN (TAMAÑO CARTA)
+       ========================================================= */
     @media print {
         @page { size: letter; margin: 0; }
         html, body { margin: 0; padding: 0; background: #fff; }
@@ -317,78 +379,40 @@
         .page, .page * { visibility: visible; }
         
         .page {
-            position: absolute; left: 0; top: 0; width: 21.59cm;
-            height: 27.94cm !important; overflow: hidden; background: #ffffff;
-            margin: 0; padding: 0; display: flex !important; flex-direction: column !important;
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 21.59cm !important;
+            height: 27.94cm !important;
+            overflow: hidden !important;
+            background: #ffffff;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
         }
 
         .split-layout, .right-panel { display: block !important; margin: 0 !important; padding: 0 !important; height: auto !important; border: none !important; }
         .left-panel, .toolbar, .no-print { display: none !important; }
 
-        .content-wrapper { padding: 0.8cm 1.5cm 0 1.5cm !important; flex: 1 1 auto !important; }
-        
-        .header { margin-bottom: 10px !important; }
-        .header-line { height: 4px !important; }
-
-        .encabezado-destinatario {
-            display: flex !important;
-            flex-direction: row !important;
-            align-items: flex-start !important;
-            gap: 15px !important;
-            margin-top: 10px !important;
-            page-break-inside: avoid !important;
-        }
-
-        .datos-destinatario { flex: 1 !important; min-width: 0 !important; }
-        
-        .qr-superior {
-            width: 120px !important; 
-            flex-shrink: 0 !important;
-            padding: 0 !important;
-            border: none !important;
-            background-color: #fff !important;
-            z-index: 10 !important;
-        }
-        .qr-superior p {
-            white-space: nowrap !important;
-            margin: 0 0 4px 0 !important;
-            display: block !important;
-        }
-        .qr-img-container {
-            width: 120px !important;
-            height: auto !important; 
-        }
-        .qr-img-container img { 
-            width: 100% !important;
-            height: auto !important; 
-            object-fit: contain !important;
-            image-rendering: pixelated !important;
-            image-rendering: -moz-crisp-edges !important;
-            image-rendering: crisp-edges !important;
-        }
-
-        .cobro-tabla-wrapper th { padding: 4px 3px !important; line-height: 1.1 !important; }
-        .cobro-tabla-wrapper td { height: auto !important; padding: 3px 4px !important; line-height: 1.15 !important; }
-
-        .seccion-firmas { margin-top: 15px !important; margin-bottom: 10px !important; }
-        .firma-wrapper { width: 100% !important; }
-        .firma-img { max-height: 100px !important; }
-        .linea-firma { height: 65px !important; }
+        .content-wrapper { padding: 0.7cm 1.5cm 2.4cm 1.5cm !important; }
         
         .footer { 
-            position: relative !important; flex-shrink: 0 !important; 
-            padding: 0 1.5cm 20px 1.5cm !important; margin-top: auto !important; 
-            width: 100%; box-sizing: border-box;
+            position: absolute !important;
+            bottom: 16px !important;
+            left: 0 !important;
+            width: 100% !important;
+            box-sizing: border-box !important;
+            padding: 6px 1.5cm 10px 1.5cm !important;
+            background-color: #ffffff !important;
         }
         
-        .footer-line { margin-bottom: 8px; }
-        .bottom-bar { position: absolute !important; bottom: 0 !important; left: 0; width: 100%; } 
-
-        .seccion-cobro, .seccion-firmas, .seccion-cierre { page-break-inside: avoid; }
-        
-        .main-content { font-size: 12.5px !important; }
-        .texto-parrafo { font-size: 12px !important; margin-bottom: 10px !important; }
-        th, td { font-size: 10.5px !important; }
+        .bottom-bar { 
+            position: absolute !important; 
+            bottom: 0 !important; 
+            left: 0 !important; 
+            width: 100% !important; 
+            height: 16px !important;
+        }
 
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
@@ -444,8 +468,8 @@
                 {% else %}
                     <div class="watermark">
                         <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
-                            <rect x="0" y="0" width="18" height="45" fill="#D38B98" />
-                            <path d="M 15 0 L 40 0 C 55 0 60 8 60 16 C 60 24 53 28 45 29 C 56 31 62 38 62 46 C 62 56 53 60 40 60 L 15 60 Z M 30 10 L 30 22 L 40 22 C 45 22 48 20 48 16 C 48 12 45 10 40 10 Z M 30 34 L 30 46 L 40 46 C 47 46 50 44 50 40 C 50 36 47 34 40 34 Z" fill="#7E8AB8" />
+                            <rect x="0" y="0" width="18" height="45" fill="#B51E32" />
+                            <path d="M 15 0 L 40 0 C 55 0 60 8 60 16 C 60 24 53 28 45 29 C 56 31 62 38 62 46 C 62 56 53 60 40 60 L 15 60 Z M 30 10 L 30 22 L 40 22 C 45 22 48 20 48 16 C 48 12 45 10 40 10 Z M 30 34 L 30 46 L 40 46 C 47 46 50 44 50 40 C 50 36 47 34 40 34 Z" fill="#1B367C" />
                             <rect x="18" y="0" width="2" height="60" fill="#ffffff" />
                         </svg>
                     </div>
@@ -460,7 +484,7 @@
                         {% else %}
                             <div class="logo-text">
                                 <h1>BUSINESS ADVISORS</h1> 
-                                <h2>BRAVO TORREZ & ASOCIADOS S.R.L.</h2>
+                                <h2>BRAVO TORREZ &amp; ASOCIADOS S.R.L.</h2>
                             </div>
                         {% endif %}
                         <div class="header-line"></div>
@@ -477,7 +501,7 @@
                                 <p>{{ fecha_formateada|default:"Santa Cruz de la Sierra" }}</p>
                                 <p class="correlativo-carta">{{ correlativo_carta|default:carta.numero_carta }}</p>
 
-                                <div class="texto-destinatario" style="margin-top: 15px;">
+                                <div class="texto-destinatario" style="margin-top: 10px;">
                                     <p><strong>Señor (es)</strong></p>
                                     <p><strong>{{ cliente.razon_social }}</strong></p>
                                     <p><strong>NIT: {{ cliente.nit|default:"No registrado" }}</strong></p>
@@ -513,7 +537,7 @@
                         </p>
 
                         <!-- TABLA DE DETALLES -->
-                        <table style="margin-bottom: 15px;">
+                        <table style="margin-bottom: 10px;">
                             <thead>
                                 <tr>
                                     <th style="width: 15%;">N° Recibo</th>
@@ -544,13 +568,12 @@
                             </tfoot>
                         </table>
 
-                        <p class="texto-parrafo" style="margin-bottom: 15px;">
+                        <p class="texto-parrafo">
                             <strong>Nota:</strong> Los gastos en gestión de trámites podrán ser pagados en efectivo, depósito, transferencia bancaria, QR y/o cheque a nombre de {{ config_empresa.nombre|title }}, a la siguiente cuenta:
                         </p>
 
                         <!-- TABLA DE DATOS BANCARIOS -->
                         <div class="seccion-cobro">
-
                             <div class="cobro-tabla-wrapper">
                                 <table>
                                     <thead>
@@ -573,7 +596,6 @@
                                     </tbody>
                                 </table>
                             </div>
-
                         </div>
 
                         <!-- CIERRE -->
@@ -583,12 +605,11 @@
                             </p>
                         </div>
 
-                        <p style="margin-top: 0; margin-bottom: 15px;">Atentamente,</p>
+                        <p style="margin-top: 0; margin-bottom: 6px;">Atentamente,</p>
 
                         <!-- FIRMAS DINÁMICAS -->
                         <div class="seccion-firmas">
                             
-                            <!-- Contenedor que ajusta la línea al ancho del nombre -->
                             <div class="contenedor-firma-nombre">
                                 <div class="firma-wrapper">
                                     {% if config_empresa.rep_firma %}
@@ -602,22 +623,20 @@
                                 </div>
                             </div>
                             
-                            <!-- Resto de datos debajo del nombre -->
                             <div class="datos-firma-resto">
                                 <p class="cargo-rep">{{ config_empresa.rep_cargo|default:"GERENTE GENERAL" }}</p>
                                 <p class="empresa-rep">{{ config_empresa.nombre|title|default:"Business Advisors Bravo Torrez & Asociados S.R.L." }}</p>
                             </div>
 
-                            <!-- Texto Cc -->
                             <div class="texto-cc">
-                                Cc.: Arch. / Empresa BT&A
+                                Cc.: Arch. / Empresa BT&amp;A
                             </div>
 
                         </div>
                     </div>
                 </div>
 
-                <!-- PIE DE PÁGINA -->
+                <!-- PIE DE PÁGINA FIJO E INMOVIBLE -->
                 <div class="footer">
                     <div class="footer-line"></div>
                     <div class="footer-content">
@@ -653,7 +672,7 @@
     </div>
 </div>
 
-<!-- SCRIPT PARA CONVERTIR EL MONTO A LETRAS (EN MINÚSCULAS) -->
+<!-- SCRIPT PARA CONVERTIR EL MONTO A LETRAS -->
 {% if carta %}
 <script>
     function numeroALetras(num) {
@@ -680,7 +699,8 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         let montoStr = "{{ carta.total_cobrar }}";
-        let monto = parseFloat(montoStr.replace(/\./g, '').replace(',', '.')) || 0;
+        let montoLimpio = montoStr.replace(/[\s\u00A0\.]/g, '').replace(',', '.');
+        let monto = parseFloat(montoLimpio) || 0;
         document.getElementById('lbl_literal_monto').innerText = numeroALetras(monto);
     });
 </script>

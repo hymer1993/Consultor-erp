@@ -17,13 +17,19 @@ MESES_ES = {
 }
 
 def clean_decimal(value):
-    if not value:
+    if value is None or str(value).strip() == '':
         return Decimal('0.00')
     val_str = str(value).strip()
-    if ',' in val_str:
-        val_str = val_str.replace('.', '').replace(',', '.')
+    if ',' in val_str and '.' in val_str:
+        # Ej: 1.500,00 -> 1500.00
+        if val_str.rfind(',') > val_str.rfind('.'):
+            val_str = val_str.replace('.', '').replace(',', '.')
+        else:
+            val_str = val_str.replace(',', '')
+    elif ',' in val_str:
+        val_str = val_str.replace(',', '.')
     try:
-        return Decimal(val_str)
+        return Decimal(val_str).quantize(Decimal('0.01'))
     except (InvalidOperation, ValueError):
         return Decimal('0.00')
 
@@ -129,13 +135,22 @@ def caja_chica_dashboard(request):
                         except Exception: max_seq_sol = ultimo.id
                     nuevo_num = f"SOL-{str(max_seq_sol + 1).zfill(4)}"
                     
-                    ultima_rendida = SolicitudCajaChica.objects.filter(estado='rendida', solicitante=usuario_obj).order_by('-id').first()
-                    saldo_arrastre = ultima_rendida.saldo_final if ultima_rendida else 0
+                    # Busca la última rendición cerrada del usuario (o la última cerrada en general si no tiene previas)
+                    ultima_rendida = SolicitudCajaChica.objects.filter(
+                        estado='rendida', solicitante=usuario_obj
+                    ).order_by('-id').first()
+                    if not ultima_rendida:
+                        ultima_rendida = SolicitudCajaChica.objects.filter(
+                            estado='rendida'
+                        ).order_by('-id').first()
+
+                    saldo_arrastre = ultima_rendida.saldo_final if ultima_rendida else Decimal('0.00')
                     
                     sol = SolicitudCajaChica(
                         numero_solicitud=nuevo_num, 
                         solicitante=usuario_obj,
-                        saldo_anterior=saldo_arrastre
+                        saldo_anterior=saldo_arrastre,
+                        prestamo_tercero=Decimal('0.00')
                     )
 
                 dia_sol = int(request.POST.get('dia_sol', datetime.date.today().day))
@@ -147,7 +162,7 @@ def caja_chica_dashboard(request):
                 sol.area = request.POST.get('area')
                 sol.proveedor = request.POST.get('proveedor')
                 sol.motivo_gasto = request.POST.get('motivo_gasto')
-                sol.importe_solicitado = float(clean_decimal(request.POST.get('importe_solicitado', 0)))
+                sol.importe_solicitado = clean_decimal(request.POST.get('importe_solicitado', 0))
                 sol.save()
                 
             messages.success(request, f"Solicitud {sol.numero_solicitud} guardada correctamente.")
@@ -389,8 +404,7 @@ def control_gastos(request):
                         max_seq = int(ultimo.numero_carta.split('-')[1]) if ultimo and ultimo.numero_carta else 0
                         nuevo_num = f"CC-{str(max_seq + 1).zfill(4)}"
                         
-                        detalle_recibos = ", ".join(r.numero for r in recibos_lista if r.numero)
-                        objeto_texto = f"Cobro de Gastos de Caja Chica ({detalle_recibos})" if detalle_recibos else "Cobro de Gastos de Caja Chica"
+                        objeto_texto = "COBRO GASTOS GESTION DE TRAMITES"
 
                         nueva_corresp = ControlCorrespondencia.objects.create(
                             tipo_carta='COBRO',
@@ -398,7 +412,7 @@ def control_gastos(request):
                             destino=cliente.razon_social,
                             nit=cliente.nit,
                             monto=total,
-                            objeto=objeto_texto[:300]
+                            objeto=objeto_texto
                         )
                         
                         nueva_carta = CartaCobro.objects.create(
@@ -609,8 +623,11 @@ def rendicion_fondos(request):
     for sol in solicitudes_db:
         recibos_sol = ReciboCajaChica.objects.filter(solicitud=sol)
         total_gastado_sol = sum((r.total_pagado for r in recibos_sol), Decimal('0.00'))
-        total_disponible_sol = sol.importe_solicitado + sol.saldo_anterior + sol.prestamo_tercero
-        saldo_actual = total_disponible_sol - total_gastado_sol
+        saldo_ant = sol.saldo_anterior or Decimal('0.00')
+        prestamo = sol.prestamo_tercero or Decimal('0.00')
+        
+        # Fórmula: Monto Asignado - Total Gastos + Saldo Rendición Anterior + Préstamos de Tercero
+        saldo_actual = sol.importe_solicitado - total_gastado_sol + saldo_ant + prestamo
         if sol.estado == 'rendida':
             saldo_actual = sol.saldo_final
             
@@ -627,16 +644,18 @@ def rendicion_fondos(request):
         solicitud_sel = get_object_or_404(SolicitudCajaChica, id=sol_id)
         recibos_vinculados = ReciboCajaChica.objects.filter(solicitud=solicitud_sel).order_by('fecha')
         total_gastado = sum((r.total_pagado for r in recibos_vinculados), Decimal('0.00'))
-        total_disponible = solicitud_sel.importe_solicitado + solicitud_sel.saldo_anterior + solicitud_sel.prestamo_tercero
-        saldo = total_disponible - total_gastado
+        saldo_ant = solicitud_sel.saldo_anterior or Decimal('0.00')
+        prestamo = solicitud_sel.prestamo_tercero or Decimal('0.00')
+        saldo = solicitud_sel.importe_solicitado - total_gastado + saldo_ant + prestamo
 
     if request.method == 'POST' and request.POST.get('form_type') == 'guardar_nombres':
-        if solicitud_sel:
+        if solicitud_sel and solicitud_sel.estado == 'abierta':
             solicitud_sel.rendido_de = request.POST.get('rendido_de')
             solicitud_sel.rendido_a = request.POST.get('rendido_a')
+            solicitud_sel.saldo_anterior = clean_decimal(request.POST.get('saldo_anterior', '0'))
             solicitud_sel.prestamo_tercero = clean_decimal(request.POST.get('prestamo_tercero', '0'))
             solicitud_sel.save()
-            messages.success(request, "Datos de la rendición actualizados.")
+            messages.success(request, "Datos y saldos de la rendición actualizados correctamente.")
         return redirect(f'/caja-chica/rendicion/?id_sol={sol_id}')
 
     return render(request, 'caja_chica/rendicion_fondos.html', {
@@ -650,8 +669,10 @@ def imprimir_rendicion_completa(request, sol_id):
     solicitud = get_object_or_404(SolicitudCajaChica, id=sol_id)
     recibos = ReciboCajaChica.objects.filter(solicitud=solicitud).order_by('fecha')
     total_gastado = sum((r.total_pagado for r in recibos), Decimal('0.00'))
-    total_disponible = solicitud.importe_solicitado + solicitud.saldo_anterior + solicitud.prestamo_tercero
-    saldo = solicitud.saldo_final if solicitud.estado == 'rendida' else (total_disponible - total_gastado)
+    saldo_ant = solicitud.saldo_anterior or Decimal('0.00')
+    prestamo = solicitud.prestamo_tercero or Decimal('0.00')
+    saldo_calculado = solicitud.importe_solicitado - total_gastado + saldo_ant + prestamo
+    saldo = solicitud.saldo_final if solicitud.estado == 'rendida' else saldo_calculado
 
     return render(request, 'caja_chica/print_rendicion_completa.html', {
         'solicitud': solicitud,
@@ -705,16 +726,40 @@ def cerrar_rendicion(request, sol_id):
     solicitud = get_object_or_404(SolicitudCajaChica, id=sol_id)
     if request.method == 'POST' and solicitud.estado == 'abierta':
         with transaction.atomic():
+            if 'rendido_de' in request.POST:
+                solicitud.rendido_de = request.POST.get('rendido_de')
+            if 'rendido_a' in request.POST:
+                solicitud.rendido_a = request.POST.get('rendido_a')
+            if 'saldo_anterior' in request.POST:
+                solicitud.saldo_anterior = clean_decimal(request.POST.get('saldo_anterior', '0'))
+            if 'prestamo_tercero' in request.POST:
+                solicitud.prestamo_tercero = clean_decimal(request.POST.get('prestamo_tercero', '0'))
+
             recibos = ReciboCajaChica.objects.filter(solicitud=solicitud)
-            total_gastado = sum(r.total_pagado for r in recibos)
-            total_disponible = float(solicitud.importe_solicitado) + float(solicitud.saldo_anterior) + float(solicitud.prestamo_tercero)
-            saldo_final = total_disponible - float(total_gastado)
+            total_gastado = sum((r.total_pagado for r in recibos), Decimal('0.00'))
             
-            solicitud.saldo_final = saldo_final if saldo_final > 0 else 0 
+            # Fórmula exacta: Monto Asignado - Total Gastos + Saldo Rendición Anterior + Préstamos de Tercero
+            saldo_final = (
+                solicitud.importe_solicitado
+                - total_gastado
+                + (solicitud.saldo_anterior or Decimal('0.00'))
+                + (solicitud.prestamo_tercero or Decimal('0.00'))
+            )
+            
+            solicitud.saldo_final = saldo_final
             solicitud.estado = 'rendida'
             solicitud.save()
-            messages.success(request, f"Rendición cerrada. Saldo a favor para el próximo periodo: Bs. {solicitud.saldo_final}")
-        return redirect('rendicion_fondos')
+
+            # Si ya existe una solicitud posterior abierta en 0.00, le transfiere este saldo final automáticamente
+            siguiente_abierta = SolicitudCajaChica.objects.filter(
+                estado='abierta', id__gt=solicitud.id
+            ).order_by('id').first()
+            if siguiente_abierta and (siguiente_abierta.saldo_anterior or Decimal('0.00')) == Decimal('0.00'):
+                siguiente_abierta.saldo_anterior = solicitud.saldo_final
+                siguiente_abierta.save()
+
+            messages.success(request, f"Rendición cerrada. Saldo Caja Chica para la siguiente rendición: Bs. {solicitud.saldo_final:.2f}")
+        return redirect(f'/caja-chica/rendicion/?id_sol={solicitud.id}')
     return redirect(f'/caja-chica/rendicion/?id_sol={solicitud.id}')
 
 @login_required
@@ -723,7 +768,7 @@ def revertir_rendicion(request, sol_id):
     if solicitud.estado == 'rendida':
         with transaction.atomic():
             solicitud.estado = 'abierta'
-            solicitud.saldo_final = 0
+            solicitud.saldo_final = Decimal('0.00')
             solicitud.save()
             messages.warning(request, f"La rendición {solicitud.numero_solicitud} ha sido REVERTIDA a estado ABIERTO.")
     return redirect(f'/caja-chica/rendicion/?id_sol={solicitud.id}')

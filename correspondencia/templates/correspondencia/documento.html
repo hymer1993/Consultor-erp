@@ -1,17 +1,56 @@
-{% extends 'base.html' %}
+{% extends "base.html" %}
 
 {% block title %}Documento de Correspondencia{% endblock %}
 
 {% block extra_css %}
 <style>
     /* =========================================================
-       DISEÑO DE LA HOJA MEMBRETADA (IDÉNTICO A CARTA_COBRO)
+       CONTENEDOR DE VISTA PREVIA EN PANTALLA
+       ========================================================= */
+    .preview-wrapper {
+        background-color: #cbd5e1;
+        min-height: 100%;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .print-toolbar {
+        width: 21.59cm;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .btn-print {
+        padding: 8px 16px;
+        background-color: #2B3B75;
+        color: #ffffff;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: bold;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-print:hover {
+        background-color: #1e2a54;
+    }
+
+    /* =========================================================
+       DISEÑO DE LA HOJA MEMBRETADA (IDÉNTICO A CARTA_COBRO.HTML)
        ========================================================= */
     :root {
-        --rosa-fuerte: #D38B98;    
-        --azul-grisaceo: #7E8AB8;  
-        --rojo-iconos: #C85C6B;    
-        --azul-tablas: #2B3B75; 
+        --rosa-fuerte: #B51E32;      /* Rojo carmesí idéntico al "BT" y subtítulo del logo */
+        --azul-grisaceo: #1B367C;    /* Azul marino idéntico a "BUSINESS ADVISORS" */
+        --rojo-iconos: #B51E32;      /* Íconos del pie de página al mismo tono rojo */
+        --azul-tablas: #1B367C;
     }
 
     .page {
@@ -20,222 +59,663 @@
         min-height: 27.94cm;
         height: auto;
         position: relative;
-        box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4);
         flex-shrink: 0;
         font-family: Arial, Helvetica, sans-serif;
         display: flex;
         flex-direction: column;
-        margin: 20px auto; /* Para que se vea centrado en la pantalla */
     }
 
-    /* MARCA DE AGUA */
+    /* MARCA DE AGUA DINÁMICA */
     .watermark {
-        position: absolute; top: 35%; right: 5%; width: 65%; height: auto;
-        opacity: 0.08; pointer-events: none; z-index: 1; transform: rotate(-10deg);
+        position: absolute;
+        top: 50%;
+        left: 53%;
+        width: 75%;
+        height: 75%;
+        transform: translate(-50%, -50%);
+        opacity: 0.10;
+        object-fit: contain;
+        pointer-events: none;
+        z-index: 1;
     }
 
     /* WRAPPER DEL CONTENIDO */
     .content-wrapper {
-        padding: 1.2cm 1.8cm 0 1.8cm;
-        position: relative; z-index: 2; display: flex; flex-direction: column; flex-grow: 1;
+        padding: 0.8cm 1.8cm 0 1.8cm;
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
     }
 
-    /* ENCABEZADO */
-    .header { margin-bottom: 20px; display: flex; flex-direction: column; align-items: flex-start; }
-    .logo-text h1 { font-family: 'Arial Black', Impact, sans-serif; font-size: 26px; color: var(--azul-grisaceo); line-height: 1; margin-bottom: 2px; }
-    .logo-text h2 { font-family: Arial, sans-serif; font-size: 11px; color: var(--rosa-fuerte); letter-spacing: 1px; font-weight: bold; }
-    .header-line { width: 100%; height: 3px; background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 25%, var(--azul-grisaceo) 25%, var(--azul-grisaceo) 100%); margin-top: 8px; }
-
-    /* CONTENIDO INTERNO DEL TEXTO */
-    .main-content { color: #000; font-size: 13px; line-height: 1.5; }
-    .texto-derecha { text-align: right; margin-bottom: 15px; color: #000; font-weight: bold; }
-    .texto-destinatario { margin-bottom: 15px; line-height: 1.5; color: #000; }
-    .texto-parrafo { text-align: justify; margin-bottom: 15px; line-height: 1.5; color: #000; }
-
-    /* TABLAS (Bancos) */
-    table { width: 100%; border-collapse: collapse; font-size: 11px; margin-bottom: 20px; }
-    th { 
-        background-color: var(--azul-tablas); color: #ffffff; padding: 6px 4px;
-        text-align: center; border: 1px solid #777; font-weight: normal; 
-        text-transform: uppercase !important; vertical-align: middle; 
+    /* ENCABEZADO DINÁMICO */
+    .header {
+        margin-bottom: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
     }
-    td { 
-        padding: 5px 4px !important; text-align: center; border: 1px solid #777; 
-        color: #000; text-transform: none !important; line-height: 1.3 !important; 
-        vertical-align: middle; word-wrap: break-word;
+    .logo-img {
+        max-height: 65px;
+        max-width: 250px;
+        object-fit: contain;
+        margin-bottom: 8px;
+    }
+    .logo-text h1 {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 24px;
+        font-weight: bold;
+        color: var(--azul-grisaceo);
+        line-height: 1;
+        margin-bottom: 2px;
+    }
+    .logo-text h2 {
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 11px;
+        color: var(--rosa-fuerte);
+        letter-spacing: 1px;
+        font-weight: bold;
     }
 
-    /* FIRMAS */
-    .seccion-firmas { margin-top: 40px; margin-bottom: 20px; page-break-inside: avoid; }
-    .firma-izquierda { width: 50%; text-align: left; }
-    .datos-firma { font-size: 11px; font-weight: bold; line-height: 1.4; color: #000; margin-top: 10px; }
+    .header-line {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 25%, var(--azul-grisaceo) 25%, var(--azul-grisaceo) 100%);
+        margin-top: 10px;
+        display: block;
+    }
+
+    /* CONTENIDO INTERNO */
+    .main-content {
+        color: #000;
+        font-size: 13px;
+        line-height: 1.5;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* REFERENCIA SUBRAYADA A LA DERECHA */
+    .texto-derecha {
+        text-align: right;
+        margin-bottom: 15px;
+        color: #000;
+        font-weight: bold;
+        text-decoration: underline;
+        font-size: 13px;
+    }
+
+    .texto-destinatario {
+        margin-bottom: 0;
+        line-height: 1.5;
+        color: #000;
+    }
+    .texto-parrafo {
+        text-align: justify;
+        margin-bottom: 15px;
+        line-height: 1.5;
+        color: #000;
+    }
+
+    /* FECHA + DESTINATARIO + QR EN LA PARTE SUPERIOR */
+    .encabezado-destinatario {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        margin-top: 10px;
+        margin-bottom: 15px;
+        page-break-inside: avoid;
+    }
+
+    .datos-destinatario {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .datos-destinatario > p {
+        margin-bottom: 3px;
+    }
+
+    .correlativo-carta {
+        font-weight: bold;
+        color: #000;
+        margin-bottom: 3px;
+    }
+
+    /* CONTENEDOR DEL QR */
+    .qr-superior {
+        width: 115px;
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        padding: 0;
+        border: none;
+        background-color: #fff;
+        z-index: 10;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .qr-superior p {
+        font-size: 10px;
+        font-weight: bold;
+        color: #000;
+        text-transform: uppercase;
+        margin: 0 0 4px 0;
+        line-height: 1.1;
+        white-space: nowrap;
+        display: block;
+        width: 100%;
+        letter-spacing: 0.5px;
+    }
+
+    .qr-img-container {
+        width: 115px;
+        height: auto;
+        position: relative;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .qr-img-container img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        image-rendering: pixelated;
+        image-rendering: -moz-crisp-edges;
+        image-rendering: crisp-edges;
+        -ms-interpolation-mode: nearest-neighbor;
+    }
+
+    /* TABLAS GENERALES */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+        font-family: Arial, Helvetica, sans-serif;
+    }
+    th {
+        background-color: var(--azul-tablas);
+        color: #ffffff;
+        padding: 6px 4px;
+        text-align: center;
+        border: 1px solid #777;
+        font-weight: normal;
+        text-transform: uppercase !important;
+        vertical-align: middle;
+    }
+    td {
+        padding: 5px 4px !important;
+        text-align: center;
+        border: 1px solid #777;
+        color: #000;
+        text-transform: none !important;
+        line-height: 1.3 !important;
+        vertical-align: middle;
+        word-wrap: break-word;
+    }
+
+    /* SECCIÓN DE COBRO / DATOS BANCARIOS */
+    .seccion-cobro {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 15px;
+        page-break-inside: avoid;
+    }
+
+    .cobro-tabla-wrapper {
+        flex: 1;
+    }
+
+    .cobro-tabla-wrapper th:nth-child(1) { width: 22%; }
+    .cobro-tabla-wrapper th:nth-child(2) { width: 10%; }
+    .cobro-tabla-wrapper th:nth-child(3) { width: 15%; }
+    .cobro-tabla-wrapper th:nth-child(4) { width: 33%; }
+    .cobro-tabla-wrapper th:nth-child(5) { width: 20%; }
+
+    .cobro-tabla-wrapper th {
+        padding: 4px 3px !important;
+        line-height: 1.1 !important;
+    }
+
+    .cobro-tabla-wrapper td {
+        height: auto !important;
+        padding: 3px 4px !important;
+        line-height: 1.15 !important;
+    }
+
+    .seccion-cierre {
+        margin-top: 0;
+        margin-bottom: 15px;
+        overflow: hidden;
+        page-break-inside: avoid;
+    }
+    .texto-cierre {
+        font-size: 13px;
+        color: #000;
+        line-height: 1.5;
+        text-align: justify;
+        margin: 0;
+    }
+
+    /* FIRMAS DINÁMICAS */
+    .seccion-firmas {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        margin-top: 25px;
+        page-break-inside: avoid;
+        width: 100%;
+    }
+
+    .contenedor-firma-nombre {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .firma-wrapper {
+        position: relative;
+        width: 100%;
+        margin-bottom: 2px;
+    }
+
+    .firma-img {
+        position: absolute;
+        bottom: -25px;
+        left: -45px;
+        max-height: 500px;
+        max-width: 250px;
+        object-fit: contain;
+        z-index: 2;
+        pointer-events: none;
+    }
+
+    .linea-firma {
+        border-bottom: 1.5px solid #000;
+        height: 80px;
+        width: 100%;
+    }
+
+    .texto-socio {
+        position: absolute;
+        right: -40px;
+        bottom: -2px;
+        font-size: 11px;
+        font-weight: bold;
+        color: #000;
+        white-space: nowrap;
+    }
+
+    .nombre-rep {
+        font-weight: bold;
+        font-size: 11.5px;
+        color: #000;
+        margin: 0;
+        padding-top: 2px;
+        white-space: nowrap;
+    }
+
+    .datos-firma-resto {
+        text-align: left;
+        font-size: 11px;
+        line-height: 1.3;
+        color: #000;
+        margin-top: 0;
+    }
+
+    .datos-firma-resto p { margin: 0; }
+    .datos-firma-resto .cargo-rep { font-weight: bold; text-transform: uppercase; }
+    .datos-firma-resto .empresa-rep { font-weight: bold; }
+
+    .texto-cc {
+        font-size: 10px;
+        color: #000;
+        margin-top: 15px;
+    }
 
     /* PIE DE PÁGINA */
-    .footer { 
-        margin-top: auto; padding: 20px 1.8cm 20px 1.8cm; position: relative; 
-        z-index: 2; page-break-inside: avoid; 
+    .footer {
+        margin-top: auto;
+        padding: 20px 1.8cm 20px 1.8cm;
+        position: relative;
+        z-index: 2;
+        page-break-inside: avoid;
     }
-    .footer-line { width: 100%; height: 3px; background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 22%, var(--azul-grisaceo) 22%, var(--azul-grisaceo) 100%); margin-bottom: 12px; }
-    .footer-content { display: flex; justify-content: space-between; align-items: flex-start; padding: 0 5px; }
-    .footer-col { display: flex; align-items: flex-start; gap: 8px; width: 33%; font-size: 10px; color: var(--azul-grisaceo); line-height: 1.4; }
-    .footer-col svg { width: 22px; height: 22px; fill: none; stroke: var(--rojo-iconos); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+    .footer-line {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 22%, var(--azul-grisaceo) 22%, var(--azul-grisaceo) 100%);
+        margin-bottom: 12px;
+    }
+    .footer-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0 5px;
+    }
+    .footer-col {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        width: 33%;
+        font-size: 10px;
+        color: var(--azul-grisaceo);
+        line-height: 1.4;
+    }
+    .footer-col svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: var(--rojo-iconos);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+    }
 
-    .bottom-bar { position: absolute; bottom: 0; left: 0; width: 100%; height: 16px; background-color: var(--rosa-fuerte); z-index: 999; }
+    .bottom-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 16px;
+        background-color: var(--rosa-fuerte);
+        z-index: 999;
+    }
 
-    /* CONFIGURACIÓN DE IMPRESIÓN */
+    /* CONFIGURACIÓN DE IMPRESIÓN / PDF */
     @media print {
         @page { size: letter; margin: 0; }
         html, body { margin: 0; padding: 0; background: #fff; }
-        .page {
-            position: absolute; left: 0; top: 0; width: 21.59cm; height: 27.94cm !important;
-            overflow: hidden; background: #ffffff; margin: 0; padding: 0;
-            display: flex !important; flex-direction: column !important; box-shadow: none;
+        body * { visibility: hidden; }
+        .page, .page * { visibility: visible; }
+
+        .preview-wrapper {
+            display: block !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #fff !important;
         }
         .no-print { display: none !important; }
-        .content-wrapper { padding: 1cm 1.5cm 0 1.5cm !important; flex: 1 1 auto !important; }
-        .footer { position: relative !important; flex-shrink: 0 !important; padding: 0 1.5cm 20px 1.5cm !important; margin-top: auto !important; width: 100%; box-sizing: border-box; }
-        .bottom-bar { position: absolute !important; bottom: 0 !important; left: 0; width: 100%; } 
+
+        .page {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 21.59cm;
+            height: 27.94cm !important;
+            overflow: hidden;
+            background: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex !important;
+            flex-direction: column !important;
+            box-shadow: none !important;
+        }
+
+        .content-wrapper { padding: 0.8cm 1.5cm 0 1.5cm !important; flex: 1 1 auto !important; }
+        .header { margin-bottom: 10px !important; }
+        .header-line { height: 4px !important; }
+
+        .encabezado-destinatario {
+            display: flex !important;
+            flex-direction: row !important;
+            align-items: flex-start !important;
+            gap: 15px !important;
+            margin-top: 10px !important;
+            page-break-inside: avoid !important;
+        }
+
+        .datos-destinatario { flex: 1 !important; min-width: 0 !important; }
+
+        .qr-superior {
+            width: 120px !important;
+            flex-shrink: 0 !important;
+            padding: 0 !important;
+            border: none !important;
+            background-color: #fff !important;
+            z-index: 10 !important;
+        }
+        .qr-superior p {
+            white-space: nowrap !important;
+            margin: 0 0 4px 0 !important;
+            display: block !important;
+        }
+        .qr-img-container {
+            width: 120px !important;
+            height: auto !important;
+        }
+        .qr-img-container img {
+            width: 100% !important;
+            height: auto !important;
+            object-fit: contain !important;
+            image-rendering: pixelated !important;
+            image-rendering: -moz-crisp-edges !important;
+            image-rendering: crisp-edges !important;
+        }
+
+        .cobro-tabla-wrapper th { padding: 4px 3px !important; line-height: 1.1 !important; }
+        .cobro-tabla-wrapper td { height: auto !important; padding: 3px 4px !important; line-height: 1.15 !important; }
+
+        .seccion-firmas { margin-top: 15px !important; margin-bottom: 10px !important; }
+        .firma-wrapper { width: 100% !important; }
+        .firma-img { max-height: 100px !important; }
+        .linea-firma { height: 65px !important; }
+
+        .footer {
+            position: relative !important;
+            flex-shrink: 0 !important;
+            padding: 0 1.5cm 20px 1.5cm !important;
+            margin-top: auto !important;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .footer-line { margin-bottom: 8px; }
+        .bottom-bar { position: absolute !important; bottom: 0 !important; left: 0; width: 100%; }
+
+        .seccion-cobro, .seccion-firmas, .seccion-cierre { page-break-inside: avoid; }
+
         .main-content { font-size: 12.5px !important; }
+        .texto-parrafo { font-size: 12px !important; margin-bottom: 10px !important; }
+        th, td { font-size: 10.5px !important; }
+
         * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- Botón de imprimir oculto al imprimir -->
-<div class="no-print" style="text-align: center; margin-top: 10px;">
-    <button onclick="window.print()" style="padding: 10px 20px; background: #2B3B75; color: white; border: none; border-radius: 5px; cursor: pointer; font-size: 16px;">🖨️ Imprimir Documento</button>
-</div>
+<div class="preview-wrapper">
 
-<div class="page">
-    
-    <!-- MARCA DE AGUA -->
-    <div class="watermark">
-        <svg viewBox="0 0 90 60" xmlns="http://www.w3.org/2000/svg">
-            <rect x="0" y="0" width="18" height="45" fill="#D38B98" />
-            <path d="M 15 0 L 40 0 C 55 0 60 8 60 16 C 60 24 53 28 45 29 C 56 31 62 38 62 46 C 62 56 53 60 40 60 L 15 60 Z M 30 10 L 30 22 L 40 22 C 45 22 48 20 48 16 C 48 12 45 10 40 10 Z M 30 34 L 30 46 L 40 46 C 47 46 50 44 50 40 C 50 36 47 34 40 34 Z" fill="#7E8AB8" />
-            <rect x="18" y="0" width="2" height="60" fill="#ffffff" />
-        </svg>
+    <div class="print-toolbar no-print">
+        <button type="button" class="btn-print" onclick="window.print()">
+            🖨️ Imprimir Documento
+        </button>
     </div>
 
-    <div class="content-wrapper">
-        
-        <!-- ENCABEZADO -->
-        <div class="header">
-            <div class="logo-text">
-                <h1>BUSINESS ADVISORS</h1> 
-                <h2>BRAVO TORREZ & ASOCIADOS S.R.L.</h2>
+    <div class="page">
+
+        <!-- MARCA DE AGUA DINÁMICA -->
+        {% if marca_agua_b64 %}
+            <img src="{{ marca_agua_b64 }}" class="watermark" alt="Marca de Agua">
+        {% elif config_empresa.logo_marca_agua %}
+            <img src="{{ config_empresa.logo_marca_agua.url }}" class="watermark" alt="Marca de Agua">
+        {% endif %}
+
+        <div class="content-wrapper">
+
+            <!-- ENCABEZADO DINÁMICO -->
+            <div class="header">
+                {% if logo_b64 %}
+                    <img src="{{ logo_b64 }}" class="logo-img" alt="Logo Empresa">
+                {% elif config_empresa.logo %}
+                    <img src="{{ config_empresa.logo.url }}" class="logo-img" alt="Logo Empresa">
+                {% else %}
+                    <div class="logo-text">
+                        <h1>{{ config_empresa.nombre|upper|default:"CONSULTORA CONTABLE" }}</h1>
+                    </div>
+                {% endif %}
+                <div class="header-line"></div>
             </div>
-            <div class="header-line"></div>
+
+            <!-- CONTENIDO -->
+            <div class="main-content">
+
+                <!-- FECHA, DESTINATARIO Y QR EN LA PARTE SUPERIOR -->
+                <div class="encabezado-destinatario">
+
+                    <!-- DATOS A LA IZQUIERDA -->
+                    <div class="datos-destinatario">
+                        <p>{{ fecha_formateada }}</p>
+                        <p class="correlativo-carta">{{ correlativo_carta }}</p>
+
+                        <div class="texto-destinatario" style="margin-top: 15px;">
+                            <p><strong>Señor (es)</strong></p>
+                            <p><strong>{{ destino }}</strong></p>
+                            <p><strong>NIT: {{ nit }}</strong></p>
+                            <p><strong style="text-decoration: underline;">Presente.-</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- QR A LA DERECHA -->
+                    <div class="qr-superior">
+                        <p>PAGO CON QR</p>
+                        {% if qr_b64 %}
+                            <div class="qr-img-container">
+                                <img src="{{ qr_b64 }}" alt="QR de Pago">
+                            </div>
+                        {% elif config_empresa.qr_cobro %}
+                            <div class="qr-img-container">
+                                <img src="{{ config_empresa.qr_cobro.url }}" alt="QR de Pago">
+                            </div>
+                        {% else %}
+                            <div style="font-size: 9px; color: #555; text-align: center; padding: 20px;">Sin QR<br>Configurado</div>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <!-- REFERENCIA SUBRAYADA A LA DERECHA -->
+                <div class="texto-derecha">
+                    <p>Ref.- {{ referencia }}</p>
+                </div>
+
+                <!-- PÁRRAFO 1: SERVICIO DINÁMICO + PERIODO + MONTO NUMERAL Y LITERAL -->
+                <p class="texto-parrafo">
+                    Por medio de la presente solicitamos la cancelación de nuestros honorarios profesionales por {{ tipo_servicio_texto }} del periodo de {{ periodo }}, por la suma de Bs {{ monto }}.- ({{ monto_literal }}).
+                </p>
+
+                <!-- PÁRRAFO 2: NRO FACTURA (SOLO NÚMERO) + FECHA EMISIÓN + MONTO NUMERAL Y LITERAL -->
+                <p class="texto-parrafo">
+                    Asimismo, se hace entrega de la nota fiscal (Factura Nro. {{ numero_factura|cut:"FACT-"|cut:"fact-" }}) emitida a su empresa en fecha {{ fecha_factura }} por el importe de Bs {{ monto }}.- ({{ monto_literal }}).
+                </p>
+
+                <p class="texto-parrafo" style="margin-bottom: 15px;">
+                    <strong>Nota:</strong> Los Honorarios Profesionales podrán ser pagados en efectivo, depósito, transferencia bancaria, QR y/o cheque a nombre de {{ config_empresa.nombre|title }}, a la siguiente cuenta:
+                </p>
+
+                <!-- TABLA DE DATOS BANCARIOS -->
+                <div class="seccion-cobro">
+                    <div class="cobro-tabla-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>BANCO</th>
+                                    <th>MONEDA</th>
+                                    <th>TIPO DE<br>CUENTA</th>
+                                    <th>TITULAR</th>
+                                    <th>NRO. DE<br>CUENTA</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Banco Unión S.A.</td>
+                                    <td>MN</td>
+                                    <td>Cta. Cte.</td>
+                                    <td>{{ config_empresa.nombre|title }}</td>
+                                    <td>10000028336114</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- CIERRE -->
+                <div class="seccion-cierre">
+                    <p class="texto-cierre">
+                        Sin otro particular y deseándole el mayor de los éxitos en su empresa, nos despedimos de ustedes con nuestra mayor atención.
+                    </p>
+                </div>
+
+                <p style="margin-top: 0; margin-bottom: 15px;">Atentamente,</p>
+
+                <!-- FIRMAS DINÁMICAS -->
+                <div class="seccion-firmas">
+
+                    <div class="contenedor-firma-nombre">
+                        <div class="firma-wrapper">
+                            {% if firma_b64 %}
+                                <img src="{{ firma_b64 }}" class="firma-img" alt="Firma">
+                            {% elif config_empresa.rep_firma %}
+                                <img src="{{ config_empresa.rep_firma.url }}" class="firma-img" alt="Firma">
+                            {% endif %}
+                            <div class="linea-firma"></div>
+                            <span class="texto-socio">(Socio)</span>
+                        </div>
+                        <div class="nombre-rep">
+                            {{ config_empresa.rep_nombre|default:"Gerente General" }}
+                        </div>
+                    </div>
+
+                    <div class="datos-firma-resto">
+                        <p class="cargo-rep">{{ config_empresa.rep_cargo|default:"GERENTE GENERAL" }}</p>
+                        <p class="empresa-rep">{{ config_empresa.nombre|title }}</p>
+                    </div>
+
+                    <div class="texto-cc">
+                        Cc.: Arch. / Empresa BT&amp;A
+                    </div>
+
+                </div>
+            </div>
         </div>
 
-        <!-- CONTENIDO ESPECÍFICO DEL DOCUMENTO -->
-        <div class="main-content">
-            
-            <div>
-                <p>Santa Cruz de la Sierra, {{ fecha_actual|default:"31 de octubre del 2026" }}</p>
-                <p><strong>{{ codigo_documento|default:"GG/BT&A/OF. No. 114/2026" }}</strong></p>
-            </div>
-
-            <div class="texto-destinatario" style="margin-top: 15px;">
-                <p>Señor (es)</p>
-                <p><strong>{{ cliente.nombre|default:"JAIME CESAR VILLALTA VARGAS" }}</strong></p>
-                <p>NIT {{ cliente.nit|default:"3651967016" }}</p>
-                <p>Presente.-</p>
-            </div>
-
-            <div class="texto-derecha">
-                <p>Ref.: {{ referencia|default:"Solicitud de Honorarios Profesionales" }}</p>
-            </div>
-
-            <p class="texto-parrafo">
-                Por medio de la presente solicitamos la cancelación de nuestros honorarios profesionales por servicios contables del periodo de {{ periodo|default:"octubre del 2026" }}, por la suma de Bs {{ monto|default:"350.00" }}.- ({{ monto_literal|default:"Trescientos cincuenta 00/100 Bolivianos" }}).
-            </p>
-
-            <p class="texto-parrafo">
-                Asimismo, se hace entrega de la nota fiscal (Factura Nro. {{ factura_numero|default:"384" }}) emitida a su empresa en fecha {{ factura_fecha|default:"31/10/2026" }} por el importe de Bs {{ monto|default:"350.00" }}.- ({{ monto_literal|default:"Trescientos cincuenta 00/100 Bolivianos" }}).
-            </p>
-
-            <p class="texto-parrafo">
-                <strong>Nota:</strong> Los Honorarios Profesionales podrán ser pagados en efectivo, depósito, transferencia bancaria y/o cheque de nombre de Business Advisors Bravo Torrez & Asociados SRL, a la siguiente cuenta:
-            </p>
-
-            <!-- TABLA BANCARIA -->
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 20%;">BANCOS</th>
-                        <th style="width: 10%;">MONEDA</th>
-                        <th style="width: 15%;">TIPO DE<br>CUENTA</th>
-                        <th style="width: 35%;">TITULAR</th>
-                        <th style="width: 20%;">NRO. DE<br>CUENTA</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>Banco Union S.A.</td>
-                        <td>MN</td>
-                        <td>Cta. Cte.</td>
-                        <td>Business Advisors Bravo Torrez & Asociados S.R.L.</td>
-                        <td>1000026338114</td>
-                    </tr>
-                </tbody>
-            </table>
-
-            <p class="texto-parrafo">
-                Sin otro particular y deseándole el mayor de los éxitos en su empresa, nos despedimos de ustedes con nuestra mayor atención.
-            </p>
-
-            <p style="margin-top: 20px;">Atentamente,</p>
-
-            <!-- FIRMAS -->
-            <div class="seccion-firmas">
-                <div class="firma-izquierda">
-                    <!-- Aquí puedes poner la etiqueta <img> si tienes la firma escaneada -->
-                    <div style="height: 50px;"></div> <!-- Espacio para la firma -->
-                    <div style="border-top: 1px solid #000; width: 250px; margin-bottom: 5px;"></div>
-                    <div class="datos-firma">
-                        <p>Lic. Aud. Mauricio Bravo Torrez</p>
-                        <p>GERENTE GENERAL</p>
-                        <p>Business Advisors Bravo Torrez & Asociados S.R.L.</p>
+        <!-- PIE DE PÁGINA -->
+        <div class="footer">
+            <div class="footer-line"></div>
+            <div class="footer-content">
+                <div class="footer-col">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="5" x2="15" y2="5"></line><line x1="9" y1="8" x2="15" y2="8"></line><circle cx="12" cy="18" r="1"></circle></svg>
+                    <div>
+                        <p>(591) 33-449010</p>
+                        <p>(591) 784-63395</p>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect><polyline points="3 7 12 13 21 7"></polyline><path d="M 8 15 L 12 11 L 16 15"></path></svg>
+                    <div>
+                        <p>info@btyasociados.com</p>
+                        <p>gerencia.mauricio@btyasociados.com</p>
+                        <p>www.btyasociados.com</p>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+                    <div>
+                        <p>{{ config_empresa.direccion|default:"Barrio 12 de Octubre, Radial 27 entre 3er y 4to anillo - Calle 9 Elvira de Chávez Nº 5" }}</p>
                     </div>
                 </div>
             </div>
-
         </div>
-    </div>
 
-    <!-- PIE DE PÁGINA -->
-    <div class="footer">
-        <div class="footer-line"></div>
-        <div class="footer-content">
-            <div class="footer-col">
-                <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="5" x2="15" y2="5"></line><line x1="9" y1="8" x2="15" y2="8"></line><circle cx="12" cy="18" r="1"></circle></svg>
-                <div>
-                    <p>(591) 33-449010</p>
-                    <p>(591) 784-63395</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect><polyline points="3 7 12 13 21 7"></polyline><path d="M 8 15 L 12 11 L 16 15"></path></svg>
-                <div>
-                    <p>info@btyasociados.com</p>
-                    <p>gerencia.mauricio@btyasociados.com</p>
-                    <p>www.btyasociados.com</p>
-                </div>
-            </div>
-            <div class="footer-col">
-                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
-                <div>
-                    <p>Barrio 12 de Octubre, Radial 27</p>
-                    <p>entre 3er y 4to anillo - Calle 9 Elvira</p>
-                    <p>de Chávez Nº 5</p>
-                </div>
-            </div>
-        </div>
+        <div class="bottom-bar"></div>
     </div>
-
-    <!-- BARRA ROSA INFERIOR -->
-    <div class="bottom-bar"></div>
 </div>
 {% endblock %}

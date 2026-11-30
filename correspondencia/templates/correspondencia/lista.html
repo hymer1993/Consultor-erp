@@ -11,11 +11,9 @@
     
     .toolbar { padding: 3px 5px; border-bottom: 1px solid #a0b0c0; display: flex; gap: 2px; background: #e0e0e0; align-items: center; }
     .toolbar-btn { background: transparent; border: 1px solid transparent; padding: 2px 4px; cursor: pointer; border-radius: 2px; font-size: 14px; text-decoration: none; color: #000; }
-    .toolbar-btn:hover { border-color: #a0b0c0; background: #d0d0d0; }
+    .toolbar-btn:hover:not(:disabled) { border-color: #a0b0c0; background: #d0d0d0; }
     
-    /* Estilo para cuando el botón de la lupa está deshabilitado (sin selección) */
-    .toolbar-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-    .toolbar-btn:disabled:hover { background: transparent; border-color: transparent; }
+    .toolbar-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     
     .toolbar-count { font-size: 10px; color: #555; margin-left: auto; padding-right: 5px; }
     
@@ -23,6 +21,7 @@
     .list-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-bottom: 1px solid #e0e0e0; cursor: pointer; font-size: 11px; }
     .list-item:hover { background-color: #f0f4f8; }
     .list-item.active { background-color: #dce6f0; border-left: 3px solid #0056b3; font-weight: bold; }
+    .list-item.anulado .list-item-title { color: #dc2626; text-decoration: line-through; }
     .list-item-left { display: flex; flex-direction: column; }
     .list-item-title { color: #0056b3; font-weight: bold; }
     .list-item-subtitle { font-size: 10px; color: #555; }
@@ -30,12 +29,18 @@
     /* PANEL DERECHO */
     .right-panel { flex-grow: 1; background-color: #fff; border: 1px solid #a0b0c0; display: flex; flex-direction: column; overflow: hidden; }
     
-    .right-header { padding: 8px 10px; background-color: #f0f4f8; border-bottom: 1px solid #a0b0c0; display: flex; justify-content: space-between; align-items: center;}
+    .right-header { padding: 8px 10px; background-color: #f0f4f8; border-bottom: 1px solid #a0b0c0; display: flex; justify-content: space-between; align-items: center; }
     .right-title { font-size: 13px; font-weight: bold; color: #0056b3; }
     
     .view-toggles { display: flex; gap: 5px; }
     .btn-view { background: #fff; border: 1px solid #a0b0c0; padding: 3px 10px; cursor: pointer; font-size: 11px; border-radius: 3px; color: #333; }
     .btn-view.active { background: #0056b3; color: white; border-color: #004494; }
+
+    /* ALERTAS DE DJANGO */
+    .alert-banner { padding: 7px 12px; font-size: 11.5px; border-bottom: 1px solid #cbd5e1; display: flex; justify-content: space-between; align-items: center; }
+    .alert-success { background-color: #dcfce7; color: #166534; }
+    .alert-warning { background-color: #fef9c3; color: #854d0e; }
+    .alert-error { background-color: #fee2e2; color: #991b1b; }
     
     /* VISTA DETALLE */
     .details-body { padding: 10px; flex-grow: 1; overflow-y: auto; }
@@ -44,42 +49,60 @@
     .data-row { display: flex; }
     .data-label { font-weight: bold; width: 100px; }
     .data-value { flex-grow: 1; }
-    .action-bar { margin-top: 20px; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 10px; }
-    .btn-pdf { background: #0056b3; color: white; padding: 6px 15px; text-decoration: none; border-radius: 3px; font-weight: bold; font-size: 12px; }
-    .btn-pdf:hover { background: #004494; color: white; }
+    .action-bar { margin-top: 20px; padding-top: 10px; border-top: 1px solid #eee; display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
     
-    /* VISTA EXCEL */
-    #excel-view { display: none; flex-grow: 1; overflow: auto; padding: 10px; background: #fff; }
+    .btn-action { padding: 6px 12px; text-decoration: none; border-radius: 3px; font-weight: bold; font-size: 11.5px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: #fff; }
+    .btn-pdf { background: #0056b3; }
+    .btn-pdf:hover { background: #004494; color: #fff; }
+    .btn-edit { background: #0284c7; }
+    .btn-edit:hover { background: #0369a1; color: #fff; }
+    .btn-anular { background: #d97706; }
+    .btn-anular:hover { background: #b45309; }
+    .btn-delete { background: #dc2626; }
+    .btn-delete:hover { background: #b91c1c; }
+    
+    /* VISTA EXCEL (PREDETERMINADA) */
+    #excel-view { display: block; flex-grow: 1; overflow: auto; padding: 10px; background: #fff; }
     .excel-table { width: 100%; border-collapse: collapse; font-size: 11px; font-family: Arial, sans-serif; }
     .excel-table th, .excel-table td { border: 1px solid #777; padding: 4px; }
     .excel-table th { background-color: #E0E0E0; text-align: center; font-weight: bold; vertical-align: middle; }
     .excel-table td { text-align: left; }
     .excel-table td.center { text-align: center; }
-    .excel-table tr:nth-child(even) { background-color: #f9f9f9; }
+    .excel-table tbody tr:hover { background-color: #eef5fc; cursor: pointer; }
+    .excel-table tbody tr.row-anulado { background-color: #fef2f2; color: #991b1b; }
 
-    .empty-state { display: flex; height: 100%; align-items: center; justify-content: center; color: #888; font-size: 12px; flex-direction: column; }
+    .empty-state { display: none; height: 100%; align-items: center; justify-content: center; color: #888; font-size: 12px; flex-direction: column; }
 </style>
+
+<!-- FORMULARIO OCULTO PARA ACCIONES POST (ANULAR / ELIMINAR) -->
+<form id="form-accion-carta" method="POST" style="display: none;">
+    {% csrf_token %}
+</form>
 
 <div class="split-container">
     <!-- PANEL IZQUIERDO (280px) -->
     <div class="left-panel">
         <div class="search-bar">
-            <input type="text" id="search-input" placeholder="Buscar..." onkeyup="filtrarLista()">
+            <input type="text" id="search-input" placeholder="Buscar cliente, cite, fecha u objeto..." onkeyup="filtrarLista()">
         </div>
         <div class="toolbar">
             <a href="{% url 'crear_correspondencia' %}" class="toolbar-btn" title="Nueva Carta">➕</a>
-            <a href="{% url 'generacion_masiva' %}" class="toolbar-btn" title="Masiva">📦</a>
-            <button class="toolbar-btn" title="Actualizar" onclick="window.location.reload()">🔄</button>
+            <a href="{% url 'generacion_masiva' %}" class="toolbar-btn" title="Generación Masiva">📦</a>
+            <button type="button" class="toolbar-btn" title="Actualizar" onclick="window.location.reload()">🔄</button>
+            <button type="button" class="toolbar-btn" id="btn-lupa-toolbar" onclick="verPdfSeleccionado()" title="Ver Carta + Factura" disabled>🔍</button>
+            <button type="button" class="toolbar-btn" id="btn-edit-toolbar" onclick="editarSeleccionada()" title="Editar / Reemplazar PDF" disabled>✏️</button>
+            <button type="button" class="toolbar-btn" id="btn-anular-toolbar" onclick="anularSeleccionada()" title="Anular Carta" disabled>🚫</button>
+            <button type="button" class="toolbar-btn" id="btn-del-toolbar" onclick="eliminarSeleccionada()" title="Eliminar Carta" disabled>🗑️</button>
             
-            <!-- LUPA AQUÍ (INICIALMENTE DESHABILITADA) -->
-            <button class="toolbar-btn" id="btn-lupa-toolbar" onclick="verPdfSeleccionado()" title="Ver Carta + Factura" disabled>🔍</button>
-            
-            <span class="toolbar-count">{{ cartas|length }} reg.</span>
+            <span class="toolbar-count" id="toolbar-count">{{ cartas|length }} reg.</span>
         </div>
         
         <div class="list-items" id="lista-cartas">
             {% for carta in cartas %}
-            <div class="list-item" id="item-{{ carta.id }}" onclick="seleccionarCarta({{ carta.id }})" data-search="{{ carta.correlativo_completo|lower }} {{ carta.destino|lower }} {{ carta.objeto|lower }}">
+            <div class="list-item {% if 'ANULADO' in carta.objeto|upper %}anulado{% endif %}"
+                 id="item-{{ carta.id }}"
+                 onclick="seleccionarCarta({{ carta.id }})"
+                 data-search="{{ carta.unidad_cites|lower }} {{ carta.correlativo_completo|lower }} {{ carta.destino|lower }} {{ carta.objeto|lower }} {{ carta.fecha|date:'d/m/Y' }}">
                 <div class="list-item-left">
                     <span class="list-item-title">{{ carta.unidad_cites }} {{ carta.correlativo_completo }}</span>
                     <span class="list-item-subtitle">{{ carta.destino|truncatechars:25 }}</span>
@@ -93,11 +116,20 @@
 
     <!-- PANEL DERECHO -->
     <div class="right-panel">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert-banner alert-{{ message.tags|default:'success' }}">
+                    <span>{{ message }}</span>
+                    <button type="button" onclick="this.parentElement.remove()" style="background:none; border:none; cursor:pointer; font-weight:bold;">✕</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
         <div class="right-header">
-            <div class="right-title" id="panel-title">Detalle de la Carta</div>
+            <div class="right-title" id="panel-title">Libro de Correspondencia (Vista Excel)</div>
             <div class="view-toggles">
-                <button class="btn-view active" id="btn-view-detail" onclick="cambiarVista('detalle')">📄 Detalle</button>
-                <button class="btn-view" id="btn-view-excel" onclick="cambiarVista('excel')">📊 Vista Excel</button>
+                <button class="btn-view" id="btn-view-detail" onclick="cambiarVista('detalle')">📄 Detalle</button>
+                <button class="btn-view active" id="btn-view-excel" onclick="cambiarVista('excel')">📊 Vista Excel</button>
             </div>
         </div>
 
@@ -111,7 +143,7 @@
                 <div class="section-header">Datos Generales</div>
                 <div class="data-grid">
                     <div class="data-row"><div class="data-label">Correlativo:</div><div class="data-value" id="det-correlativo" style="font-weight:bold; color:#0056b3;"></div></div>
-                    <div class="data-row"><div class="data-label">Estado:</div><div class="data-value" style="color: #28a745; font-weight: bold;">Generado</div></div>
+                    <div class="data-row"><div class="data-label">Estado:</div><div class="data-value" id="det-estado" style="font-weight: bold;"></div></div>
                     <div class="data-row"><div class="data-label">Destino:</div><div class="data-value" id="det-destino"></div></div>
                     <div class="data-row"><div class="data-label">NIT:</div><div class="data-value" id="det-nit"></div></div>
                     <div class="data-row"><div class="data-label">Fecha:</div><div class="data-value" id="det-fecha"></div></div>
@@ -119,13 +151,18 @@
                     <div class="data-row"><div class="data-label">Nº Factura:</div><div class="data-value" id="det-nfactura"></div></div>
                 </div>
                 <div class="section-header">Referencia / Objeto</div>
-                <div style="font-size: 11px; padding: 5px; line-height: 1.4;" id="det-objeto"></div>
+                <div style="font-size: 11px; padding: 5px; line-height: 1.4; text-transform: uppercase;" id="det-objeto"></div>
+                
                 <div class="action-bar">
-                    <a href="#" id="btn-ver-pdf" target="_blank" class="btn-pdf">📄 Ver / Imprimir PDF (Carta + Factura)</a>
+                    <button type="button" onclick="eliminarSeleccionada()" class="btn-action btn-delete">🗑️ Eliminar</button>
+                    <button type="button" onclick="anularSeleccionada()" class="btn-action btn-anular">🚫 Anular</button>
+                    <a href="#" id="btn-editar-carta" class="btn-action btn-edit">✏️ Editar / Cambiar PDF</a>
+                    <a href="#" id="btn-ver-pdf" target="_blank" class="btn-action btn-pdf">📄 Ver / Imprimir PDF</a>
                 </div>
             </div>
         </div>
 
+        <!-- VISTA EXCEL ACTIVA POR DEFECTO -->
         <div id="excel-view">
             <table class="excel-table">
                 <thead>
@@ -141,15 +178,21 @@
                         <th>DESTINO</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="excel-table-body">
                     {% for carta in cartas %}
-                    <tr>
+                    <tr class="excel-row {% if 'ANULADO' in carta.objeto|upper %}row-anulado{% endif %}"
+                        onclick="seleccionarCarta({{ carta.id }})"
+                        data-search="{{ carta.unidad_cites|lower }} {{ carta.correlativo_completo|lower }} {{ carta.destino|lower }} {{ carta.objeto|lower }} {{ carta.fecha|date:'d/m/Y' }}">
                         <td class="center">{{ carta.numero }}</td>
                         <td class="center">{{ carta.unidad_cites }}</td>
                         <td class="center">{{ carta.unidad_cites }} No. {{ carta.numero|stringformat:"03d" }} {{ carta.gestion }}</td>
                         <td>{{ carta.destino }}</td>
                         <td class="center">{{ carta.fecha|date:"d/m/Y" }}</td>
-                        <td>{{ carta.objeto }}</td>
+                        <td>{{ carta.objeto|upper }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="center" style="padding: 15px; color: #888;">No hay registros en el libro de correspondencia.</td>
                     </tr>
                     {% endfor %}
                 </tbody>
@@ -168,14 +211,18 @@
             fecha: "{{ carta.fecha|date:'d/m/Y' }}",
             monto: "Bs. {{ carta.monto|default:'0.00' }}",
             nfactura: "{{ carta.numero_factura|default:'Sin factura'|escapejs }}",
-            objeto: "{{ carta.objeto|escapejs }}",
-            pdf_url: "{% url 'generar_pdf_carta' carta.id %}"
+            objeto: "{{ carta.objeto|upper|escapejs }}",
+            es_anulado: {% if 'ANULADO' in carta.objeto|upper %}true{% else %}false{% endif %},
+            pdf_url: "{% url 'generar_pdf_carta' carta.id %}",
+            edit_url: "{% url 'editar_correspondencia' carta.id %}",
+            anular_url: "{% url 'anular_correspondencia' carta.id %}",
+            delete_url: "{% url 'eliminar_correspondencia' carta.id %}"
         },
         {% endfor %}
     };
 
-    let vistaActual = 'detalle';
-    let pdfUrlActual = ""; // Variable para guardar la URL del PDF seleccionado
+    let vistaActual = 'excel';
+    let cartaSeleccionadaId = null;
 
     function cambiarVista(tipo) {
         vistaActual = tipo;
@@ -192,8 +239,7 @@
             document.getElementById('btn-view-detail').classList.add('active');
             document.getElementById('panel-title').innerText = 'Detalle de la Carta';
             
-            const idSeleccionado = document.querySelector('.list-item.active');
-            if (idSeleccionado) {
+            if (cartaSeleccionadaId) {
                 document.getElementById('detalle-contenido').style.display = 'flex';
                 document.getElementById('empty-state').style.display = 'none';
             } else {
@@ -204,8 +250,10 @@
     }
 
     function seleccionarCarta(id) {
+        cartaSeleccionadaId = String(id);
         document.querySelectorAll('.list-item').forEach(item => item.classList.remove('active'));
-        document.getElementById('item-' + id).classList.add('active');
+        const itemEl = document.getElementById('item-' + id);
+        if (itemEl) itemEl.classList.add('active');
         
         if (vistaActual === 'excel') {
             cambiarVista('detalle');
@@ -214,34 +262,81 @@
         document.getElementById('empty-state').style.display = 'none';
         document.getElementById('detalle-contenido').style.display = 'flex';
         
-        const data = datosCartas[id];
+        const data = datosCartas[cartaSeleccionadaId];
         document.getElementById('det-correlativo').innerText = data.correlativo;
+        
+        const estadoEl = document.getElementById('det-estado');
+        estadoEl.innerText = data.es_anulado ? 'ANULADO' : 'Generado';
+        estadoEl.style.color = data.es_anulado ? '#dc2626' : '#28a745';
+
         document.getElementById('det-destino').innerText = data.destino;
         document.getElementById('det-nit').innerText = data.nit;
         document.getElementById('det-fecha').innerText = data.fecha;
         document.getElementById('det-monto').innerText = data.monto;
         document.getElementById('det-nfactura').innerText = data.nfactura;
         document.getElementById('det-objeto').innerText = data.objeto;
-        document.getElementById('btn-ver-pdf').href = data.pdf_url;
         
-        // GUARDAMOS LA URL Y HABILITAMOS EL BOTÓN DE LA LUPA EN LA BARRA SUPERIOR
-        pdfUrlActual = data.pdf_url;
-        const btnLupa = document.getElementById('btn-lupa-toolbar');
-        btnLupa.disabled = false;
+        document.getElementById('btn-ver-pdf').href = data.pdf_url;
+        document.getElementById('btn-editar-carta').href = data.edit_url;
+        
+        // Habilitar botones de la barra superior
+        document.getElementById('btn-lupa-toolbar').disabled = false;
+        document.getElementById('btn-edit-toolbar').disabled = false;
+        document.getElementById('btn-anular-toolbar').disabled = data.es_anulado;
+        document.getElementById('btn-del-toolbar').disabled = false;
     }
 
-    // FUNCIÓN QUE ABRE EL PDF DESDE LA LUPA DE LA BARRA SUPERIOR
     function verPdfSeleccionado() {
-        if (pdfUrlActual) {
-            window.open(pdfUrlActual, '_blank');
+        if (cartaSeleccionadaId && datosCartas[cartaSeleccionadaId]) {
+            window.open(datosCartas[cartaSeleccionadaId].pdf_url, '_blank');
+        }
+    }
+
+    function editarSeleccionada() {
+        if (cartaSeleccionadaId && datosCartas[cartaSeleccionadaId]) {
+            window.location.href = datosCartas[cartaSeleccionadaId].edit_url;
+        }
+    }
+
+    function anularSeleccionada() {
+        if (!cartaSeleccionadaId || !datosCartas[cartaSeleccionadaId]) return;
+        const data = datosCartas[cartaSeleccionadaId];
+        if (confirm(`¿Deseas ANULAR el documento ${data.correlativo} (${data.destino})?\n\nEl número correlativo se conservará en el libro como ANULADO y su monto pasará a Bs. 0.00.`)) {
+            const form = document.getElementById('form-accion-carta');
+            form.action = data.anular_url;
+            form.submit();
+        }
+    }
+
+    function eliminarSeleccionada() {
+        if (!cartaSeleccionadaId || !datosCartas[cartaSeleccionadaId]) return;
+        const data = datosCartas[cartaSeleccionadaId];
+        if (confirm(`¿Estás seguro de ELIMINAR definitivamente ${data.correlativo} (${data.destino})?\n\nSe borrará el registro y sus archivos PDF asociados para que puedas volver a generarlo.`)) {
+            const form = document.getElementById('form-accion-carta');
+            form.action = data.delete_url;
+            form.submit();
         }
     }
 
     function filtrarLista() {
-        const input = document.getElementById('search-input').value.toLowerCase();
+        const input = document.getElementById('search-input').value.toLowerCase().trim();
+        let visibles = 0;
+
+        // 1. Filtrar lista lateral izquierda
         document.querySelectorAll('.list-item').forEach(item => {
-            item.style.display = item.getAttribute('data-search').includes(input) ? 'flex' : 'none';
+            const coincide = item.getAttribute('data-search').includes(input);
+            item.style.display = coincide ? 'flex' : 'none';
+            if (coincide) visibles++;
         });
+
+        // 2. Filtrar filas de la tabla Vista Excel derecha
+        document.querySelectorAll('#excel-table-body tr.excel-row').forEach(row => {
+            const coincide = row.getAttribute('data-search').includes(input);
+            row.style.display = coincide ? '' : 'none';
+        });
+
+        // 3. Actualizar contador de registros filtrados
+        document.getElementById('toolbar-count').innerText = `${visibles} reg.`;
     }
 </script>
 {% endblock %}

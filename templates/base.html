@@ -29,6 +29,11 @@
             display: flex; 
             align-items: stretch; 
             gap: 5px; 
+            min-height: 70px;
+        }
+
+        .ribbon-container.ribbon-empty {
+            background-color: #e4e8ee;
         }
         
         .ribbon-group { 
@@ -125,9 +130,8 @@
         </ul>
     </nav>
 
-    <!-- RIBBON DINÁMICO -->
-    {% if '/inicio/' not in request.path %}
-    <div class="ribbon-container">
+    <!-- RIBBON DINÁMICO (SIEMPRE VISIBLE; EN INICIO SE MANTIENE EN BLANCO/PLOMO SIN BOTONES) -->
+    <div class="ribbon-container {% if '/inicio/' in request.path %}ribbon-empty{% endif %}">
         
         <!-- BOTONES DE CLIENTES -->
         {% if '/clientes/' in request.path %}
@@ -137,7 +141,6 @@
                     <span class="ribbon-icon">➕</span>
                     <span class="ribbon-text">Nuevo<br>Cliente</span>
                 </a>
-                <!-- ESTE ES EL BOTÓN QUE ABRE EL EXPLORADOR DE ARCHIVOS -->
                 <a href="#" onclick="document.getElementById('global-excel-input').click(); return false;" class="ribbon-btn">
                     <span class="ribbon-icon">📥</span>
                     <span class="ribbon-text">Importar<br>Excel</span>
@@ -254,7 +257,6 @@
         {% endif %}
 
     </div>
-    {% endif %}
 
     <!-- CONTENIDO -->
     <main class="main-content">
@@ -262,7 +264,7 @@
         {% endblock %}
     </main>
 
-    <!-- FORMULARIO OCULTO GLOBAL (ACTUALIZADO name="archivo_excel") -->
+    <!-- FORMULARIO OCULTO GLOBAL -->
     <form id="global-import-form" method="POST" action="{% url 'importar_clientes' %}" enctype="multipart/form-data" style="display:none;">
         {% csrf_token %}
         <input type="file" name="archivo_excel" id="global-excel-input" accept=".xlsx, .xls" onchange="document.getElementById('global-import-form').submit();">

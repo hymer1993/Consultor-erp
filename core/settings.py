@@ -77,6 +77,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'caja_chica.context_processors.empresa_context',
             ],
         },
     },
@@ -144,7 +145,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # Configuración para el Login
 LOGIN_URL = 'login'
-LOGIN_REDIRECT_URL = 'inicio' # Eliminé la duplicación que tenías
+LOGIN_REDIRECT_URL = 'inicio'
 LOGOUT_REDIRECT_URL = 'login'
 
 MEDIA_URL = '/media/'

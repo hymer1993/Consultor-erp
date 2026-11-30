@@ -1,17 +1,461 @@
 {% extends "base.html" %}
+{% block title %}Inicio - Consultora Contable & Auditoría{% endblock %}
 
-{% block title %}Inicio - Consultora{% endblock %}
+{% block extra_css %}
+<style>
+    /* Lienzo único a pantalla completa, integrado al marco del sistema */
+    .presentation-stage {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        background: radial-gradient(circle at 50% 38%, #ffffff 0%, #f5f8fc 58%, #e6eef7 100%);
+        border: 1px solid #a0b0c0;
+        overflow: hidden;
+        font-family: 'Segoe UI', Tahoma, sans-serif;
+        color: #0f172a;
+    }
+
+    /* Línea superior tecnológica de precisión */
+    .presentation-stage::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent 5%, #0056b3 35%, #0284c7 65%, transparent 95%);
+        z-index: 2;
+    }
+
+    /* Fondo vectorial tecnológico sutil */
+    .tech-backdrop {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0;
+    }
+
+    /* Barra superior minimalista */
+    .stage-topbar {
+        position: relative;
+        z-index: 1;
+        padding: 13px 30px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid rgba(160, 176, 192, 0.35);
+        font-size: 10.5px;
+        color: #64748b;
+        letter-spacing: 0.6px;
+    }
+
+    .system-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-weight: 700;
+        color: #1e293b;
+        text-transform: uppercase;
+    }
+
+    .signal-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: #0056b3;
+        box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.16);
+        animation: pulseSignal 2.8s infinite ease-in-out;
+    }
+
+    @keyframes pulseSignal {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.55; transform: scale(1.22); }
+    }
+
+    .telemetry-clock {
+        font-weight: 600;
+        color: #334155;
+        font-variant-numeric: tabular-nums;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid #d5dfeb;
+        padding: 3px 10px;
+        border-radius: 999px;
+    }
+
+    /* Escenario central */
+    .stage-center {
+        position: relative;
+        z-index: 1;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        text-align: center;
+        padding: 20px 32px;
+        animation: revealStage 0.5s ease-out;
+    }
+
+    @keyframes revealStage {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Logotipo institucional libre */
+    .brand-mark {
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .brand-mark img {
+        max-height: 118px;
+        max-width: 380px;
+        width: auto;
+        object-fit: contain;
+        filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.06));
+    }
+
+    .brand-name {
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: 800;
+        color: #1e293b;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .brand-nit {
+        margin-top: 5px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #0056b3;
+        letter-spacing: 0.7px;
+    }
+
+    /* Separador geométrico minimalista */
+    .tech-rule {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 22px 0;
+    }
+
+    .tech-rule span.line {
+        width: 85px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #94a3b8);
+    }
+
+    .tech-rule span.line.right {
+        background: linear-gradient(90deg, #94a3b8, transparent);
+    }
+
+    .tech-rule span.node {
+        width: 6px;
+        height: 6px;
+        background-color: #0056b3;
+        transform: rotate(45deg);
+        box-shadow: 0 0 0 3px rgba(0, 86, 179, 0.12);
+    }
+
+    /* Saludo ejecutivo */
+    .welcome-kicker {
+        font-size: 10.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        color: #0056b3;
+        margin-bottom: 6px;
+    }
+
+    .welcome-heading {
+        margin: 0 0 8px 0;
+        font-size: 28px;
+        font-weight: 600;
+        color: #0f172a;
+        letter-spacing: -0.4px;
+    }
+
+    .welcome-heading strong {
+        font-weight: 700;
+    }
+
+    .welcome-caption {
+        margin: 0;
+        font-size: 13px;
+        color: #64748b;
+        max-width: 540px;
+        line-height: 1.5;
+    }
+
+    /* =========================================================
+       FILA HORIZONTAL ÚNICA DE MÓDULOS (ÍCONOS MÁS GRANDES)
+       ========================================================= */
+    .modules-dock {
+        margin-top: 34px;
+        display: flex;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: center;
+        align-items: center;
+        gap: 14px;
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 8px 12px;
+    }
+
+    .dock-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        padding: 9px 20px 9px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1px solid #c2d0e0;
+        text-decoration: none;
+        color: #1e293b;
+        white-space: nowrap;
+        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+        transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .dock-item:hover {
+        background: #ffffff;
+        border-color: #0056b3;
+        color: #0056b3;
+        transform: translateY(-3px);
+        box-shadow: 0 10px 22px rgba(0, 86, 179, 0.14);
+    }
+
+    .dock-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(145deg, #f0f6fc 0%, #dae6f5 100%);
+        border: 1px solid #b4c7de;
+        color: #0056b3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: all 0.2s ease;
+    }
+
+    .dock-item:hover .dock-icon {
+        background: linear-gradient(145deg, #0056b3 0%, #0275d8 100%);
+        border-color: #0056b3;
+        color: #ffffff;
+        box-shadow: 0 4px 10px rgba(0, 86, 179, 0.28);
+    }
+
+    .dock-label {
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.15px;
+    }
+
+    /* Barra inferior discreta */
+    .stage-footer {
+        position: relative;
+        z-index: 1;
+        padding: 10px 30px;
+        border-top: 1px solid rgba(160, 176, 192, 0.45);
+        background-color: rgba(240, 244, 248, 0.72);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        color: #64748b;
+    }
+
+    .footer-info {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .footer-info strong {
+        color: #1e293b;
+        font-weight: 700;
+    }
+
+    .footer-config-link {
+        color: #0056b3;
+        text-decoration: none;
+        font-weight: 700;
+    }
+
+    .footer-config-link:hover {
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
 
 {% block content %}
-<div style="display: flex; justify-content: center; align-items: center; height: 100%;">
-    <div style="text-align: center; background: #ffffff; padding: 60px 100px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;">
-        <h1 style="color: #1e293b; font-size: 28px; margin-bottom: 10px;">Bienvenido al Sistema</h1>
-        <p style="color: #64748b; font-size: 15px; margin-bottom: 40px;">Selecciona un módulo en el menú superior para comenzar a trabajar.</p>
-        
-        <!-- ESPACIO PARA EL LOGO -->
-        <div style="width: 250px; height: 250px; border: 3px dashed #cbd5e1; border-radius: 12px; display: flex; justify-content: center; align-items: center; margin: 0 auto; background-color: #f8fafc; color: #94a3b8; font-weight: bold; font-size: 16px;">
-            ESPACIO PARA EL LOGO
+<div class="presentation-stage">
+
+    <!-- Geometría vectorial sutil de fondo -->
+    <svg class="tech-backdrop" viewBox="0 0 1440 720" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+        <defs>
+            <linearGradient id="waveGrad" x1="0" y1="0" x2="1440" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#0056b3" stop-opacity="0.02"/>
+                <stop offset="50%" stop-color="#0056b3" stop-opacity="0.11"/>
+                <stop offset="100%" stop-color="#0056b3" stop-opacity="0.02"/>
+            </linearGradient>
+        </defs>
+        <path d="M0 545 C 360 475, 680 615, 1080 515 C 1260 470, 1360 495, 1440 480" stroke="url(#waveGrad)" stroke-width="1.3"/>
+        <path d="M0 580 C 380 510, 700 650, 1100 550 C 1270 507, 1370 530, 1440 515" stroke="url(#waveGrad)" stroke-width="1"/>
+        <circle cx="720" cy="335" r="245" stroke="#0056b3" stroke-opacity="0.05" stroke-width="1"/>
+        <circle cx="720" cy="335" r="355" stroke="#0056b3" stroke-opacity="0.035" stroke-width="1" stroke-dasharray="4 6"/>
+    </svg>
+
+    <!-- Barra Superior -->
+    <div class="stage-topbar">
+        <div class="system-tag">
+            <span class="signal-dot"></span>
+            <span>Sistema Integrado de Gestión Contable &amp; Auditoría</span>
         </div>
+        <div class="telemetry-clock" id="reloj-erp">--/--/---- • --:--:--</div>
     </div>
+
+    <!-- Centro de Presentación -->
+    <div class="stage-center">
+        <div class="brand-mark">
+            {% if config_empresa.logo %}
+                <img src="{{ config_empresa.logo.url }}" alt="{{ config_empresa.nombre }}">
+            {% else %}
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#0056b3" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"></path>
+                    <path d="M2 17l10 5 10-5"></path>
+                    <path d="M2 12l10 5 10-5"></path>
+                </svg>
+            {% endif %}
+        </div>
+
+        <h2 class="brand-name">{{ config_empresa.nombre|default:"CONSULTORA CONTABLE & AUDITORÍA" }}</h2>
+        {% if config_empresa.nit %}
+            <div class="brand-nit">NIT: {{ config_empresa.nit }}</div>
+        {% endif %}
+
+        <div class="tech-rule" aria-hidden="true">
+            <span class="line"></span>
+            <span class="node"></span>
+            <span class="line right"></span>
+        </div>
+
+        <div class="welcome-kicker">Sesión Iniciada</div>
+        <h1 class="welcome-heading">
+            Bienvenido, <strong>{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}{{ user.username|title }}{% endif %}</strong>
+        </h1>
+        <p class="welcome-caption">
+            Seleccione un módulo en el menú superior o en los accesos directos para comenzar a operar.
+        </p>
+
+        <!-- Módulos en una sola línea horizontal con íconos ampliados -->
+        <nav class="modules-dock" aria-label="Módulos del sistema">
+            <a href="/clientes/" class="dock-item">
+                <span class="dock-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="7" r="3.5"></circle>
+                        <path d="M2.5 20v-1.5a4.5 4.5 0 0 1 4.5-4.5h4a4.5 4.5 0 0 1 4.5 4.5V20"></path>
+                        <circle cx="17.5" cy="8.5" r="2.5"></circle>
+                        <path d="M21.5 20v-1a3.5 3.5 0 0 0-3-3.46"></path>
+                    </svg>
+                </span>
+                <span class="dock-label">Clientes</span>
+            </a>
+
+            <a href="/herramientas/" class="dock-item">
+                <span class="dock-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+                        <rect x="9" y="9" width="6" height="6" rx="1"></rect>
+                        <path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"></path>
+                    </svg>
+                </span>
+                <span class="dock-label">Mis Herramientas</span>
+            </a>
+
+            <a href="/caja-chica/" class="dock-item">
+                <span class="dock-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.5" y="5" width="19" height="14" rx="2.5"></rect>
+                        <line x1="2.5" y1="10" x2="21.5" y2="10"></line>
+                        <circle cx="16.5" cy="14.5" r="1.3"></circle>
+                    </svg>
+                </span>
+                <span class="dock-label">Caja Chica</span>
+            </a>
+
+            <a href="/correspondencia/" class="dock-item">
+                <span class="dock-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 2L11 13"></path>
+                        <path d="M22 2L15 22L11 13L2 9L22 2Z"></path>
+                    </svg>
+                </span>
+                <span class="dock-label">Correspondencia</span>
+            </a>
+
+            <a href="#" class="dock-item">
+                <span class="dock-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                        <circle cx="9" cy="10" r="2"></circle>
+                        <path d="M6 16a3 3 0 0 1 6 0"></path>
+                        <line x1="15" y1="9" x2="18" y2="9"></line>
+                        <line x1="15" y1="13" x2="18" y2="13"></line>
+                    </svg>
+                </span>
+                <span class="dock-label">Recursos Humanos</span>
+            </a>
+
+            <a href="#" class="dock-item">
+                <span class="dock-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                        <polyline points="2 12 12 17 22 12"></polyline>
+                        <polyline points="2 17 12 22 22 17"></polyline>
+                    </svg>
+                </span>
+                <span class="dock-label">Gestión Documental</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Pie de Sesión -->
+    <div class="stage-footer">
+        <div class="footer-info">
+            <span>Operador: <strong>{{ user.username }}</strong></span>
+            <span>•</span>
+            <span>Rol: <strong>{% if user.is_superuser %}Administrador{% else %}Operador Contable{% endif %}</strong></span>
+            <span>•</span>
+            <span>Santa Cruz de la Sierra, Bolivia</span>
+        </div>
+        <a href="{% url 'configuracion_empresa' %}" class="footer-config-link">Configurar Empresa / Logo</a>
+    </div>
+
 </div>
+
+<script>
+    function actualizarRelojERP() {
+        const ahora = new Date();
+        const fecha = ahora.toLocaleDateString('es-BO', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+        const hora = ahora.toLocaleTimeString('es-BO', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const el = document.getElementById('reloj-erp');
+        if (el) el.textContent = `${fecha}  •  ${hora}`;
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        actualizarRelojERP();
+        setInterval(actualizarRelojERP, 1000);
+    });
+</script>
 {% endblock %}
