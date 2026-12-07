@@ -28,7 +28,7 @@
             flex-shrink: 0; 
             display: flex; 
             align-items: stretch; 
-            gap: 5px; 
+            gap: 10px; 
             min-height: 70px;
         }
 
@@ -81,7 +81,7 @@
             text-align: center; 
             line-height: 1.2; 
             white-space: normal; 
-            max-width: 80px;
+            max-width: 82px;
             word-wrap: break-word;
         }
         
@@ -130,7 +130,7 @@
         </ul>
     </nav>
 
-    <!-- RIBBON DINÁMICO (SIEMPRE VISIBLE; EN INICIO SE MANTIENE EN BLANCO/PLOMO SIN BOTONES) -->
+    <!-- RIBBON DINÁMICO -->
     <div class="ribbon-container {% if '/inicio/' in request.path %}ribbon-empty{% endif %}">
         
         <!-- BOTONES DE CLIENTES -->
@@ -218,7 +218,7 @@
         </div>
         {% endif %}
 
-        <!-- BOTONES DE CORRESPONDENCIA -->
+        <!-- BOTONES DE CORRESPONDENCIA (DOS GRUPOS SEPARADOS) -->
         {% if '/correspondencia/' in request.path %}
         <div class="ribbon-group">
             <div class="ribbon-buttons">
@@ -236,6 +236,20 @@
                 </a>
             </div>
             <div class="ribbon-title">Correspondencia</div>
+        </div>
+
+        <div class="ribbon-group">
+            <div class="ribbon-buttons">
+                <a href="{% url 'crear_acta_entrega' %}" class="ribbon-btn">
+                    <span class="ribbon-icon">📋</span>
+                    <span class="ribbon-text">Nueva<br>Acta</span>
+                </a>
+                <a href="{% url 'listas_predefinidas_acta' %}" class="ribbon-btn">
+                    <span class="ribbon-icon">📑</span>
+                    <span class="ribbon-text">Listas<br>Predefinidas</span>
+                </a>
+            </div>
+            <div class="ribbon-title">Acta de Entrega</div>
         </div>
         {% endif %}
 

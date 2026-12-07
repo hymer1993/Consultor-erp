@@ -1,0 +1,863 @@
+{% extends "base.html" %}
+{% block title %}{% if editando %}Editar Acta de Entrega{% else %}Nueva Acta de Entrega{% endif %}{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --rosa-fuerte: #B51E32;
+        --azul-grisaceo: #1B367C;
+        --rojo-iconos: #B51E32;
+        --azul-tablas: #1B367C;
+    }
+
+    .split-container { display: flex; height: 100%; gap: 5px; background-color: #e6edf5; padding-bottom: 5px; }
+
+    /* BARRA LATERAL IZQUIERDA (280px) */
+    .left-panel { width: 280px; min-width: 280px; flex-shrink: 0; background-color: #f0f4f8; border: 1px solid #a0b0c0; display: flex; flex-direction: column; }
+    .search-bar { padding: 5px; border-bottom: 1px solid #a0b0c0; display: flex; gap: 5px; background: #fff; }
+    .search-bar input { flex-grow: 1; padding: 2px 5px; border: 1px solid #a0b0c0; font-size: 11px; }
+
+    .toolbar { padding: 3px 5px; border-bottom: 1px solid #a0b0c0; display: flex; gap: 2px; background: #e0e0e0; align-items: center; }
+    .toolbar-btn { background: transparent; border: 1px solid transparent; padding: 2px 4px; cursor: pointer; border-radius: 2px; font-size: 14px; text-decoration: none; color: #000; }
+    .toolbar-btn:hover { border-color: #a0b0c0; background: #d0d0d0; }
+    .toolbar-count { font-size: 10px; color: #555; margin-left: auto; padding-right: 5px; }
+
+    .list-items { flex-grow: 1; overflow-y: auto; background: #fff; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px; border-bottom: 1px solid #e0e0e0; cursor: pointer; font-size: 11px; text-decoration: none; color: #000; }
+    .list-item:hover { background-color: #f0f4f8; }
+    .list-item.active { background-color: #dce6f0; border-left: 3px solid #0056b3; font-weight: bold; }
+    .list-item-left { display: flex; flex-direction: column; }
+    .list-item-title { color: #0056b3; font-weight: bold; }
+    .list-item-subtitle { font-size: 10px; color: #555; }
+
+    /* PANEL DERECHO CON HOJA TAMAÑO CARTA */
+    .right-panel { flex-grow: 1; background-color: #cbd5e1; border: 1px solid #a0b0c0; display: flex; flex-direction: column; overflow: hidden; }
+    .right-header { padding: 6px 10px; background-color: #f0f4f8; border-bottom: 1px solid #a0b0c0; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+    .right-title { font-size: 13px; font-weight: bold; color: #0056b3; }
+
+    .doc-scroll-area {
+        flex-grow: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .doc-sheet {
+        background-color: #ffffff;
+        width: 21.59cm;
+        min-height: 27.94cm;
+        padding: 0.65cm 1.5cm 2.7cm 1.5cm;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);
+        font-family: Arial, Helvetica, sans-serif;
+        color: #000;
+        box-sizing: border-box;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .doc-watermark {
+        position: absolute;
+        top: 52%;
+        left: 50%;
+        width: 74%;
+        height: 74%;
+        transform: translate(-50%, -50%);
+        opacity: 0.11;
+        object-fit: contain;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .doc-content-layer {
+        position: relative;
+        z-index: 2;
+        background: transparent;
+    }
+
+    .doc-header {
+        margin-bottom: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .doc-logo-img {
+        max-height: 64px;
+        max-width: 270px;
+        object-fit: contain;
+        margin-bottom: 4px;
+    }
+    .doc-logo-text h1 {
+        font-size: 21px;
+        font-weight: bold;
+        color: var(--azul-grisaceo);
+        line-height: 1;
+        margin: 0 0 2px 0;
+    }
+    .doc-logo-text h2 {
+        font-size: 10px;
+        color: var(--rosa-fuerte);
+        letter-spacing: 1px;
+        font-weight: bold;
+        margin: 0;
+    }
+    .doc-header-line {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 25%, var(--azul-grisaceo) 25%, var(--azul-grisaceo) 100%);
+        margin-top: 5px;
+        display: block;
+    }
+
+    .doc-title {
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #000;
+        margin: 8px 0 6px 0;
+    }
+
+    .doc-meta-row {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        font-size: 10.5px;
+        font-weight: bold;
+        color: #000;
+        margin-bottom: 8px;
+    }
+
+    .doc-box {
+        border: 1px solid #64748b;
+        margin-bottom: 8px;
+        background: transparent;
+    }
+    .doc-box-title {
+        font-size: 10px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        border-bottom: 1px solid #64748b;
+        padding: 4px 8px;
+        background-color: var(--azul-tablas);
+        color: #ffffff;
+    }
+    .doc-box-body {
+        padding: 4px 8px;
+        font-size: 10px;
+        background: transparent;
+    }
+
+    .doc-row-flex {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+    }
+    .doc-inline-field {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex: 1;
+    }
+    .doc-inline-field label {
+        font-weight: bold;
+        font-size: 9.5px;
+        white-space: nowrap;
+        text-transform: uppercase;
+    }
+
+    .doc-client-row {
+        display: flex;
+        align-items: center;
+        padding: 2px 0;
+        border-bottom: 1px solid #cbd5e1;
+        gap: 6px;
+        line-height: 1.15;
+    }
+    .doc-client-row:last-child {
+        border-bottom: none;
+    }
+    .doc-client-label {
+        font-weight: bold;
+        width: 195px;
+        flex-shrink: 0;
+        font-size: 9.5px;
+        text-transform: uppercase;
+    }
+
+    .line-input {
+        width: 100%;
+        border: none;
+        border-bottom: 1px dashed #94a3b8;
+        padding: 1px 4px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.8px;
+        color: #000;
+        background: transparent;
+    }
+    .line-input:focus {
+        outline: none;
+        border-bottom: 1.5px solid var(--azul-grisaceo);
+        background: rgba(248, 250, 252, 0.5);
+    }
+    .line-select {
+        border: 1px solid #94a3b8;
+        padding: 2px 5px;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.5px;
+        color: #000;
+        background: rgba(255, 255, 255, 0.85);
+    }
+
+    .doc-constancia-note {
+        padding: 4px 8px;
+        font-size: 10px;
+        line-height: 1.25;
+        border-bottom: 1px solid #64748b;
+        background: transparent;
+    }
+
+    .doc-preset-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        align-items: center;
+        padding: 5px 8px;
+        background: transparent;
+        border-bottom: 1px solid #64748b;
+        font-size: 9.5px;
+    }
+
+    .doc-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5px;
+        table-layout: fixed;
+        background: transparent;
+    }
+    .doc-table th {
+        border: 1px solid #64748b;
+        padding: 5px 5px;
+        text-transform: uppercase;
+        text-align: center;
+        background-color: var(--azul-tablas);
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 9px;
+        word-wrap: break-word;
+    }
+    .doc-table td {
+        border: 1px solid #64748b;
+        padding: 4px 5px;
+        vertical-align: top;
+        color: #000;
+        background: transparent;
+        word-wrap: break-word;
+        overflow-wrap: anywhere;
+    }
+
+    .doc-table th:nth-child(1), .doc-table td:nth-child(1) { width: 15%; text-align: center; }
+    .doc-table th:nth-child(2), .doc-table td:nth-child(2) { width: 18%; text-align: left; }
+    .doc-table th:nth-child(3), .doc-table td:nth-child(3) { width: 29%; text-align: left; }
+    .doc-table th:nth-child(4), .doc-table td:nth-child(4) { width: 12%; text-align: center; }
+    .doc-table th:nth-child(5), .doc-table td:nth-child(5) { width: 8%; text-align: center; }
+    .doc-table th:nth-child(6), .doc-table td:nth-child(6) { width: 14%; text-align: left; }
+    .doc-table th:nth-child(7), .doc-table td:nth-child(7) { width: 4%; text-align: center; padding: 4px 2px; }
+
+    .doc-cell-textarea {
+        width: 100%;
+        border: none;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9.3px;
+        line-height: 1.25;
+        color: #000;
+        background: transparent;
+        padding: 1px 2px;
+        box-sizing: border-box;
+        resize: none;
+        overflow: hidden;
+        display: block;
+    }
+    .doc-cell-textarea:focus {
+        outline: 1px solid var(--azul-grisaceo);
+        background: rgba(255, 255, 255, 0.6);
+    }
+
+    .doc-close-text {
+        margin-top: 10px;
+        margin-bottom: 12px;
+        font-size: 10px;
+        text-align: justify;
+    }
+
+    .doc-signatures {
+        display: flex;
+        justify-content: space-between;
+        gap: 36px;
+        margin-top: 68px;
+    }
+    .doc-sig-box {
+        width: 48%;
+        text-align: center;
+    }
+    .doc-sig-line {
+        border-top: 1px solid #000;
+        width: 145px;
+        margin: 0 auto 5px auto;
+    }
+    .doc-sig-sub {
+        font-size: 9.5px;
+        line-height: 1.3;
+    }
+    .doc-sig-role {
+        display: block;
+        font-weight: bold;
+        font-size: 9.5px;
+    }
+    .doc-sig-person {
+        display: block;
+        min-height: 13px;
+    }
+    .doc-sig-empresa {
+        display: block;
+        font-size: 9px;
+        font-weight: bold;
+        margin-top: 2px;
+    }
+
+    /* PIE DE PÁGINA DENTRO DE LA HOJA CARTA */
+    .doc-footer {
+        position: absolute;
+        bottom: 16px;
+        left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 1.5cm 10px 1.5cm;
+        background-color: transparent;
+        z-index: 10;
+    }
+
+    .doc-footer-line {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 22%, var(--azul-grisaceo) 22%, var(--azul-grisaceo) 100%);
+        margin-bottom: 8px;
+    }
+
+    .doc-footer-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0 5px;
+    }
+
+    .doc-footer-col {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        width: 33%;
+        font-size: 9.5px;
+        color: var(--azul-grisaceo);
+        line-height: 1.35;
+    }
+
+    .doc-footer-col p { margin: 0; }
+
+    .doc-footer-col svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--rojo-iconos);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .doc-bottom-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 16px;
+        background-color: var(--rosa-fuerte);
+        z-index: 20;
+    }
+
+    .btn-win {
+        padding: 4px 10px;
+        background: #fff;
+        color: #000;
+        border: 1px solid #64748b;
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+    .btn-win:hover { background: #e2e8f0; }
+
+    .btn-save {
+        padding: 6px 14px;
+        background: var(--azul-tablas);
+        color: #fff;
+        border: 1px solid var(--azul-tablas);
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .btn-save:hover { background: #14285c; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="split-container">
+    <!-- BARRA LATERAL IZQUIERDA (280px) -->
+    <div class="left-panel">
+        <div class="search-bar">
+            <input type="text" id="sidebar-search" placeholder="Buscar registro..." onkeyup="filtrarSidebar()">
+        </div>
+        <div class="toolbar">
+            <a href="{% url 'crear_correspondencia' %}" class="toolbar-btn" title="Nueva Carta">✉️</a>
+            <a href="{% url 'crear_acta_entrega' %}" class="toolbar-btn" title="Nueva Acta">📋</a>
+            <a href="{% url 'listas_predefinidas_acta' %}" class="toolbar-btn" title="Listas Predefinidas">📑</a>
+            <a href="{% url 'lista_correspondencia' %}" class="toolbar-btn" title="Libro de Correspondencia">📚</a>
+            <span class="toolbar-count" id="sidebar-count">{{ cartas|length }} reg.</span>
+        </div>
+        <div class="list-items" id="sidebar-list">
+            {% for c in cartas %}
+            <a href="{% if c.tipo_carta == 'ACTA_ENTREGA' %}{% url 'editar_acta_entrega' c.id %}{% else %}{% url 'editar_correspondencia' c.id %}{% endif %}"
+               class="list-item {% if editando and carta and carta.id == c.id %}active{% endif %}"
+               data-search="{{ c.unidad_cites|lower }} {{ c.correlativo_completo|lower }} {{ c.destino|lower }} {{ c.objeto|lower }}">
+                <div class="list-item-left">
+                    <span class="list-item-title">{{ c.unidad_cites }} {{ c.correlativo_completo }}</span>
+                    <span class="list-item-subtitle">{{ c.destino|truncatechars:26 }}</span>
+                </div>
+            </a>
+            {% empty %}
+            <div style="padding: 15px; text-align: center; color: #777;">Sin registros.</div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- PANEL DERECHO CON FORMATO DE HOJA TAMAÑO CARTA -->
+    <div class="right-panel">
+        <div class="right-header">
+            <div class="right-title">
+                {% if editando and carta %}
+                    Editar Acta de Entrega — {{ carta.unidad_cites }} {{ carta.correlativo_completo }}
+                {% else %}
+                    Nueva Acta de Entrega de Documentos
+                {% endif %}
+            </div>
+            <div style="display: flex; gap: 6px;">
+                <a href="{% url 'listas_predefinidas_acta' %}" class="btn-win">📑 Listas Predefinidas</a>
+                {% if editando and carta %}
+                    <a href="{% url 'ver_acta_entrega' carta.id %}" class="btn-win">📄 Ver PDF / Imprimir</a>
+                {% endif %}
+                <a href="{% url 'lista_correspondencia' %}" class="btn-win">📚 Libro</a>
+            </div>
+        </div>
+
+        <form method="post" class="doc-scroll-area" id="formActaPrincipal">
+            {% csrf_token %}
+
+            <div class="doc-sheet">
+                <!-- MARCA DE AGUA -->
+                {% if marca_agua_b64 %}
+                    <img src="{{ marca_agua_b64 }}" class="doc-watermark" alt="Marca de Agua">
+                {% elif config_empresa.logo_marca_agua %}
+                    <img src="{{ config_empresa.logo_marca_agua.url }}" class="doc-watermark" alt="Marca de Agua">
+                {% elif config_empresa.logo %}
+                    <img src="{{ config_empresa.logo.url }}" class="doc-watermark" alt="Marca de Agua">
+                {% endif %}
+
+                <div class="doc-content-layer">
+                    <!-- MEMBRETE -->
+                    <div class="doc-header">
+                        {% if config_empresa.logo %}
+                            <img src="{{ config_empresa.logo.url }}" class="doc-logo-img" alt="Logo Empresa">
+                        {% else %}
+                            <div class="doc-logo-text">
+                                <h1>{{ config_empresa.nombre|upper|default:"BUSINESS ADVISORS" }}</h1>
+                                <h2>BRAVO TORREZ &amp; ASOCIADOS S.R.L.</h2>
+                            </div>
+                        {% endif %}
+                        <div class="doc-header-line"></div>
+                    </div>
+
+                    <!-- TÍTULO -->
+                    <div class="doc-title">ACTA DE ENTREGA DE DOCUMENTOS</div>
+
+                    <!-- CORRELATIVO CENTRADO Y FECHA -->
+                    <div class="doc-meta-row">
+                        <span></span>
+                        <span style="text-align: center;">
+                            {% if editando and carta %}{{ carta.unidad_cites }} {{ carta.correlativo_completo }}{% else %}CORRELATIVO AUTOMÁTICO{% endif %}
+                        </span>
+                        <div style="display: flex; align-items: center; justify-content: flex-end; gap: 5px;">
+                            <span>FECHA:</span>
+                            <input type="date" name="fecha_acta" value="{{ fecha_valor|date:'Y-m-d' }}" required style="border: 1px solid #94a3b8; font-size: 9.5px; padding: 1px 4px; background: #fff;">
+                        </div>
+                    </div>
+
+                    <!-- INFORMACIÓN GENERAL -->
+                    <div class="doc-box">
+                        <div class="doc-box-title">INFORMACIÓN GENERAL</div>
+                        <div class="doc-box-body doc-row-flex">
+                            <div class="doc-inline-field">
+                                <label>DEPARTAMENTO:</label>
+                                <input type="text" name="departamento" class="line-input" value="{{ detalle.departamento|default:'SANTA CRUZ' }}" required>
+                            </div>
+                            <div class="doc-inline-field">
+                                <label>TIPO DE DOCUMENTO:</label>
+                                <input type="text" name="tipo_documento_general" class="line-input" value="{{ tipo_doc_default }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- INFORMACIÓN DEL CLIENTE -->
+                    <div class="doc-box">
+                        <div class="doc-box-title">INFORMACIÓN DEL CLIENTE:</div>
+                        <div class="doc-box-body">
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">ELEGIR CLIENTE:</div>
+                                <select id="selectCliente" name="cliente_id" class="line-select" style="width: 100%;">
+                                    <option value="">-- Seleccionar cliente registrado --</option>
+                                    {% for cli in clientes %}
+                                        <option
+                                            value="{{ cli.id }}"
+                                            data-nit="{{ cli.nit|default:'' }}"
+                                            data-razon="{{ cli.razon_social|default:'' }}"
+                                            data-rep="{{ cli.representante_legal|default:'' }}"
+                                            data-actividad="{{ cli.tipo_empresa|default:'' }}"
+                                            data-direccion="{{ cli.direccion|default:'' }}"
+                                            data-telefono="{{ cli.telefono|default:cli.contacto_celular|default:'' }}"
+                                            {% if cliente_seleccionado and cliente_seleccionado.id == cli.id %}selected{% endif %}
+                                        >
+                                            {{ cli.razon_social }} ({{ cli.nit }})
+                                        </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">NIT:</div>
+                                <input type="text" name="nit" id="campoNit" class="line-input" value="{% if carta %}{{ carta.nit|default:'' }}{% endif %}" required>
+                            </div>
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">NOMBRE O RAZÓN SOCIAL:</div>
+                                <input type="text" name="razon_social" id="campoRazon" class="line-input" value="{% if carta %}{{ carta.destino|default:'' }}{% endif %}" required>
+                            </div>
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">REPRESENTANTE LEGAL:</div>
+                                <input type="text" name="representante_legal" id="campoRep" class="line-input" value="{{ detalle.representante_legal|default:'' }}">
+                            </div>
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">ACTIVIDAD PRINCIPAL:</div>
+                                <input type="text" name="actividad_principal" id="campoActividad" class="line-input" value="{{ detalle.actividad_principal|default:'' }}">
+                            </div>
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">DOMICILIO TRIBUTARIO:</div>
+                                <input type="text" name="domicilio_tributario" id="campoDomicilio" class="line-input" value="{{ detalle.domicilio_tributario|default:'' }}">
+                            </div>
+                            <div class="doc-client-row">
+                                <div class="doc-client-label">TELEFONO:</div>
+                                <input type="text" name="telefono" id="campoTelefono" class="line-input" value="{{ detalle.telefono|default:'' }}">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CONSTANCIA DE ENTREGA -->
+                    <div class="doc-box">
+                        <div class="doc-box-title">CONSTANCIA DE ENTREGA</div>
+                        <div class="doc-constancia-note">
+                            Por la presente se da constancia de la ENTREGA de los documentos citados mediante la presente acta de documentos emitidos.
+                        </div>
+                        <div class="doc-preset-strip">
+                            <span style="font-weight: bold;">LISTA:</span>
+                            <select id="selectPlantilla" class="line-select" style="min-width: 185px;">
+                                <option value="">-- Elegir lista predefinida --</option>
+                                {% for p in plantillas %}
+                                    <option
+                                        value="{{ p.id }}"
+                                        data-nombre="{{ p.nombre }}"
+                                        data-item="{{ p.item_por_defecto }}"
+                                        data-docs="{{ p.documentos_predefinidos }}"
+                                        data-obs="{{ p.observaciones_por_defecto }}"
+                                    >
+                                        {{ p.nombre }} ({{ p.item_por_defecto }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <span style="font-weight: bold;">PERÍODO:</span>
+                            <input type="text" id="plantillaPeriodo" placeholder="JULIO" class="line-select" style="width: 80px;">
+                            <span style="font-weight: bold;">GESTIÓN:</span>
+                            <input type="text" id="plantillaGestion" value="{{ hoy.year }}" class="line-select" style="width: 60px;">
+                            <button type="button" class="btn-win" id="btnAgregarPlantilla">+ Agregar Lista</button>
+                            <button type="button" class="btn-win" id="btnAgregarFilaBlank">+ Fila Libre</button>
+                        </div>
+
+                        <table class="doc-table">
+                            <thead>
+                                <tr>
+                                    <th>ÍTEM</th>
+                                    <th>ENTIDAD / TIPO</th>
+                                    <th>DOCUMENTOS PRESENTADOS</th>
+                                    <th>PERÍODOS</th>
+                                    <th>GESTIÓN</th>
+                                    <th>OBSERVACIONES</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cuerpoItemsActa"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- CIERRE -->
+                    <div class="doc-close-text">
+                        Como constancia de aceptación satisfactoria, ambas partes firman el presente documento.
+                    </div>
+
+                    <!-- FIRMAS DINÁMICAS -->
+                    <div class="doc-signatures">
+                        <div class="doc-sig-box">
+                            <div class="doc-sig-line"></div>
+                            <div class="doc-sig-sub">
+                                <span class="doc-sig-role">ENTREGUE CONFORME</span>
+                                <input type="text" name="entregado_por" id="campoEntregadoPor" class="line-input" style="text-align: center; margin-top: 2px;" value="{{ detalle.entregado_por|default:config_empresa.rep_nombre|default:'' }}" placeholder="Quien entrega">
+                                <span class="doc-sig-empresa" id="firmaEmpresaEntrega">{{ config_empresa.nombre|default:"" }}</span>
+                            </div>
+                        </div>
+
+                        <div class="doc-sig-box">
+                            <div class="doc-sig-line"></div>
+                            <div class="doc-sig-sub">
+                                <span class="doc-sig-role">RECIBI CONFORME</span>
+                                <span class="doc-sig-person"></span>
+                                <input type="text" name="recibido_por" id="campoRecibidoPor" class="line-input" style="text-align: center; font-weight: bold; margin-top: 2px;" value="{% if detalle.recibido_por %}{{ detalle.recibido_por }}{% elif carta %}{{ carta.destino|default:'' }}{% endif %}" placeholder="Cliente que recibe">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTÓN GUARDAR -->
+                    <div style="margin-top: 20px; text-align: right;">
+                        <button type="submit" class="btn-save">
+                            {% if editando %}💾 Guardar Cambios del Acta{% else %}💾 Guardar Acta y Generar PDF{% endif %}
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PIE DE PÁGINA -->
+                <div class="doc-footer">
+                    <div class="doc-footer-line"></div>
+                    <div class="doc-footer-content">
+                        <div class="doc-footer-col">
+                            <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="5" x2="15" y2="5"></line><line x1="9" y1="8" x2="15" y2="8"></line><circle cx="12" cy="18" r="1"></circle></svg>
+                            <div>
+                                <p>(591) 33-449010</p>
+                                <p>(591) 784-63395</p>
+                            </div>
+                        </div>
+                        <div class="doc-footer-col">
+                            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect><polyline points="3 7 12 13 21 7"></polyline><path d="M 8 15 L 12 11 L 16 15"></path></svg>
+                            <div>
+                                <p>info@btyasociados.com</p>
+                                <p>gerencia.mauricio@btyasociados.com</p>
+                                <p>www.btyasociados.com</p>
+                            </div>
+                        </div>
+                        <div class="doc-footer-col">
+                            <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+                            <div>
+                                <p>{{ config_empresa.direccion|default:"Barrio 12 de Octubre, Radial 27 entre 3er y 4to anillo - Calle 9 Elvira de Chávez Nº 5" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="doc-bottom-bar"></div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function filtrarSidebar() {
+    const q = document.getElementById("sidebar-search").value.toLowerCase().trim();
+    let count = 0;
+    document.querySelectorAll("#sidebar-list .list-item").forEach(el => {
+        const match = el.getAttribute("data-search").includes(q);
+        el.style.display = match ? "flex" : "none";
+        if (match) count++;
+    });
+    document.getElementById("sidebar-count").innerText = `${count} reg.`;
+}
+
+function separarEntidadYDocs(textoCompleto) {
+    const raw = (textoCompleto || "").trim();
+    const idx = raw.indexOf(":");
+    if (idx > 0 && idx < 45) {
+        return {
+            entidad: raw.slice(0, idx).trim(),
+            docs: raw.slice(idx + 1).trim()
+        };
+    }
+    return { entidad: "", docs: raw };
+}
+
+function ajustarFilaCompleta(tr) {
+    if (!tr) return;
+    const campos = tr.querySelectorAll(".doc-cell-textarea");
+    campos.forEach(c => {
+        c.style.height = "auto";
+    });
+    let maxAltura = 26;
+    campos.forEach(c => {
+        if (c.scrollHeight > maxAltura) {
+            maxAltura = c.scrollHeight;
+        }
+    });
+    campos.forEach(c => {
+        c.style.height = maxAltura + "px";
+    });
+}
+
+function escapeAttr(str) {
+    return (str || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const selectCliente = document.getElementById("selectCliente");
+    const campoNit = document.getElementById("campoNit");
+    const campoRazon = document.getElementById("campoRazon");
+    const campoRep = document.getElementById("campoRep");
+    const campoActividad = document.getElementById("campoActividad");
+    const campoDomicilio = document.getElementById("campoDomicilio");
+    const campoTelefono = document.getElementById("campoTelefono");
+    const campoRecibidoPor = document.getElementById("campoRecibidoPor");
+    let recibidoEditadoManual = false;
+
+    campoRecibidoPor.addEventListener("input", function () {
+        recibidoEditadoManual = true;
+    });
+
+    campoRazon.addEventListener("input", function () {
+        if (!recibidoEditadoManual) {
+            campoRecibidoPor.value = this.value;
+        }
+    });
+
+    selectCliente.addEventListener("change", function () {
+        const opt = this.options[this.selectedIndex];
+        if (!opt.value) return;
+        const razonCliente = (opt.dataset.razon || "").trim();
+        campoNit.value = opt.dataset.nit || "";
+        campoRazon.value = razonCliente;
+        campoRep.value = opt.dataset.rep || "";
+        campoActividad.value = opt.dataset.actividad || "";
+        campoDomicilio.value = opt.dataset.direccion || "";
+        campoTelefono.value = opt.dataset.telefono || "";
+        recibidoEditadoManual = false;
+        campoRecibidoPor.value = razonCliente;
+    });
+
+    const cuerpoTabla = document.getElementById("cuerpoItemsActa");
+
+    function agregarFilaItem(datos = {}) {
+        let entidad = datos.entidad || "";
+        let docs = datos.docs || "";
+        if (!entidad && docs.includes(":")) {
+            const partes = separarEntidadYDocs(docs);
+            entidad = partes.entidad;
+            docs = partes.docs;
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+            <td><textarea name="item_texto[]" class="doc-cell-textarea" rows="1" style="text-align:center;" required>${escapeAttr(datos.item || '3 DOCUMENTOS')}</textarea></td>
+            <td><textarea class="doc-cell-textarea input-entidad-visual" rows="1" placeholder="CAJA NACIONAL">${escapeAttr(entidad)}</textarea></td>
+            <td><textarea class="doc-cell-textarea input-docs-visual" rows="2" required>${escapeAttr(docs)}</textarea></td>
+            <td><textarea name="periodo[]" class="doc-cell-textarea" rows="1" placeholder="JULIO" style="text-align:center;">${escapeAttr(datos.periodo || '')}</textarea></td>
+            <td><textarea name="gestion[]" class="doc-cell-textarea" rows="1" style="text-align:center;">${escapeAttr(datos.gestion || '{{ hoy.year }}')}</textarea></td>
+            <td><textarea name="observaciones[]" class="doc-cell-textarea" rows="1">${escapeAttr(datos.obs || 'DOCUMENTOS ORIGINALES')}</textarea></td>
+            <td><button type="button" class="btn-win btn-quitar" style="padding:1px 4px; font-size:10px;">✕</button></td>
+        `;
+
+        tr.querySelectorAll(".doc-cell-textarea").forEach(txt => {
+            txt.addEventListener("input", () => ajustarFilaCompleta(tr));
+        });
+        tr.querySelector(".btn-quitar").addEventListener("click", () => tr.remove());
+        cuerpoTabla.appendChild(tr);
+        ajustarFilaCompleta(tr);
+    }
+
+    document.getElementById("formActaPrincipal").addEventListener("submit", function () {
+        document.querySelectorAll("#cuerpoItemsActa tr").forEach(function (tr) {
+            const ent = (tr.querySelector(".input-entidad-visual")?.value || "").trim();
+            const doc = (tr.querySelector(".input-docs-visual")?.value || "").trim();
+            const valorFinal = ent ? `${ent}: ${doc}` : doc;
+
+            let hidden = tr.querySelector('input[type="hidden"][name="documentos_presentados[]"]');
+            if (!hidden) {
+                hidden = document.createElement("input");
+                hidden.type = "hidden";
+                hidden.name = "documentos_presentados[]";
+                tr.appendChild(hidden);
+            }
+            hidden.value = valorFinal;
+        });
+    });
+
+    document.getElementById("btnAgregarPlantilla").addEventListener("click", function () {
+        const sel = document.getElementById("selectPlantilla");
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt.value) {
+            alert("Selecciona una lista predefinida.");
+            return;
+        }
+        agregarFilaItem({
+            item: opt.dataset.item,
+            entidad: (opt.dataset.nombre || "").trim(),
+            docs: (opt.dataset.docs || "").trim(),
+            periodo: document.getElementById("plantillaPeriodo").value.trim().toUpperCase(),
+            gestion: document.getElementById("plantillaGestion").value.trim(),
+            obs: opt.dataset.obs
+        });
+    });
+
+    document.getElementById("btnAgregarFilaBlank").addEventListener("click", function () {
+        agregarFilaItem({
+            periodo: document.getElementById("plantillaPeriodo").value.trim().toUpperCase(),
+            gestion: document.getElementById("plantillaGestion").value.trim()
+        });
+    });
+
+    const itemsIniciales = [
+        {% for it in items_iniciales %}
+        {
+            item: "{{ it.item_texto|escapejs }}",
+            docs: "{{ it.documentos_presentados|escapejs }}",
+            periodo: "{{ it.periodo|escapejs }}",
+            gestion: "{{ it.gestion|escapejs }}",
+            obs: "{{ it.observaciones|escapejs }}"
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    if (itemsIniciales.length > 0) {
+        itemsIniciales.forEach(agregarFilaItem);
+    } else {
+        agregarFilaItem();
+    }
+});
+</script>
+{% endblock %}

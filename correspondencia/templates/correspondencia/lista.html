@@ -54,6 +54,8 @@
     .btn-action { padding: 6px 12px; text-decoration: none; border-radius: 3px; font-weight: bold; font-size: 11.5px; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; color: #fff; }
     .btn-pdf { background: #0056b3; }
     .btn-pdf:hover { background: #004494; color: #fff; }
+    .btn-acta { background: #0f766e; }
+    .btn-acta:hover { background: #115e59; color: #fff; }
     .btn-edit { background: #0284c7; }
     .btn-edit:hover { background: #0369a1; color: #fff; }
     .btn-anular { background: #d97706; }
@@ -87,12 +89,13 @@
         </div>
         <div class="toolbar">
             <a href="{% url 'crear_correspondencia' %}" class="toolbar-btn" title="Nueva Carta">➕</a>
+            <a href="{% url 'crear_acta_entrega' %}" class="toolbar-btn" title="Nueva Acta de Entrega">📋</a>
             <a href="{% url 'generacion_masiva' %}" class="toolbar-btn" title="Generación Masiva">📦</a>
             <button type="button" class="toolbar-btn" title="Actualizar" onclick="window.location.reload()">🔄</button>
-            <button type="button" class="toolbar-btn" id="btn-lupa-toolbar" onclick="verPdfSeleccionado()" title="Ver Carta + Factura" disabled>🔍</button>
-            <button type="button" class="toolbar-btn" id="btn-edit-toolbar" onclick="editarSeleccionada()" title="Editar / Reemplazar PDF" disabled>✏️</button>
-            <button type="button" class="toolbar-btn" id="btn-anular-toolbar" onclick="anularSeleccionada()" title="Anular Carta" disabled>🚫</button>
-            <button type="button" class="toolbar-btn" id="btn-del-toolbar" onclick="eliminarSeleccionada()" title="Eliminar Carta" disabled>🗑️</button>
+            <button type="button" class="toolbar-btn" id="btn-lupa-toolbar" onclick="verPdfSeleccionado()" title="Ver PDF" disabled>🔍</button>
+            <button type="button" class="toolbar-btn" id="btn-edit-toolbar" onclick="editarSeleccionada()" title="Editar" disabled>✏️</button>
+            <button type="button" class="toolbar-btn" id="btn-anular-toolbar" onclick="anularSeleccionada()" title="Anular" disabled>🚫</button>
+            <button type="button" class="toolbar-btn" id="btn-del-toolbar" onclick="eliminarSeleccionada()" title="Eliminar" disabled>🗑️</button>
             
             <span class="toolbar-count" id="toolbar-count">{{ cartas|length }} reg.</span>
         </div>
@@ -135,7 +138,7 @@
 
         <div id="empty-state" class="empty-state">
             <span style="font-size: 40px; margin-bottom: 10px;">📄</span>
-            <p>Selecciona una carta de la lista o cambia a Vista Excel</p>
+            <p>Selecciona una carta o acta de la lista o cambia a Vista Excel</p>
         </div>
 
         <div id="detalle-contenido" style="display: none; height: 100%; flex-direction: column;">
@@ -156,7 +159,8 @@
                 <div class="action-bar">
                     <button type="button" onclick="eliminarSeleccionada()" class="btn-action btn-delete">🗑️ Eliminar</button>
                     <button type="button" onclick="anularSeleccionada()" class="btn-action btn-anular">🚫 Anular</button>
-                    <a href="#" id="btn-editar-carta" class="btn-action btn-edit">✏️ Editar / Cambiar PDF</a>
+                    <a href="#" id="btn-editar-carta" class="btn-action btn-edit">✏️ Editar</a>
+                    <a href="#" id="btn-ver-acta" class="btn-action btn-acta" style="display: none;">📋 Ver / Imprimir Acta</a>
                     <a href="#" id="btn-ver-pdf" target="_blank" class="btn-action btn-pdf">📄 Ver / Imprimir PDF</a>
                 </div>
             </div>
@@ -213,6 +217,9 @@
             nfactura: "{{ carta.numero_factura|default:'Sin factura'|escapejs }}",
             objeto: "{{ carta.objeto|upper|escapejs }}",
             es_anulado: {% if 'ANULADO' in carta.objeto|upper %}true{% else %}false{% endif %},
+            es_acta: {% if carta.tipo_carta == 'ACTA_ENTREGA' %}true{% else %}false{% endif %},
+            acta_url: "{% url 'ver_acta_entrega' carta.id %}",
+            acta_edit_url: "{% url 'editar_acta_entrega' carta.id %}",
             pdf_url: "{% url 'generar_pdf_carta' carta.id %}",
             edit_url: "{% url 'editar_correspondencia' carta.id %}",
             anular_url: "{% url 'anular_correspondencia' carta.id %}",
@@ -277,9 +284,16 @@
         document.getElementById('det-objeto').innerText = data.objeto;
         
         document.getElementById('btn-ver-pdf').href = data.pdf_url;
-        document.getElementById('btn-editar-carta').href = data.edit_url;
+        document.getElementById('btn-editar-carta').href = data.es_acta ? data.acta_edit_url : data.edit_url;
+
+        const btnActa = document.getElementById('btn-ver-acta');
+        if (data.es_acta) {
+            btnActa.href = data.acta_url;
+            btnActa.style.display = 'inline-flex';
+        } else {
+            btnActa.style.display = 'none';
+        }
         
-        // Habilitar botones de la barra superior
         document.getElementById('btn-lupa-toolbar').disabled = false;
         document.getElementById('btn-edit-toolbar').disabled = false;
         document.getElementById('btn-anular-toolbar').disabled = data.es_anulado;
@@ -294,7 +308,8 @@
 
     function editarSeleccionada() {
         if (cartaSeleccionadaId && datosCartas[cartaSeleccionadaId]) {
-            window.location.href = datosCartas[cartaSeleccionadaId].edit_url;
+            const d = datosCartas[cartaSeleccionadaId];
+            window.location.href = d.es_acta ? d.acta_edit_url : d.edit_url;
         }
     }
 
@@ -322,20 +337,17 @@
         const input = document.getElementById('search-input').value.toLowerCase().trim();
         let visibles = 0;
 
-        // 1. Filtrar lista lateral izquierda
         document.querySelectorAll('.list-item').forEach(item => {
             const coincide = item.getAttribute('data-search').includes(input);
             item.style.display = coincide ? 'flex' : 'none';
             if (coincide) visibles++;
         });
 
-        // 2. Filtrar filas de la tabla Vista Excel derecha
         document.querySelectorAll('#excel-table-body tr.excel-row').forEach(row => {
             const coincide = row.getAttribute('data-search').includes(input);
             row.style.display = coincide ? '' : 'none';
         });
 
-        // 3. Actualizar contador de registros filtrados
         document.getElementById('toolbar-count').innerText = `${visibles} reg.`;
     }
 </script>

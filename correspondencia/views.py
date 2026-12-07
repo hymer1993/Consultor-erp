@@ -16,10 +16,15 @@ from django.utils import timezone
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter
 
-from caja_chica.models import CartaCobro, ConfiguracionEmpresa
+from caja_chica.models import CartaCobro, ConfiguracionEmpresa, ReciboCajaChica
 from clientes.models import Cliente
 from .forms import CorrespondenciaForm
-from .models import ControlCorrespondencia
+from .models import (
+    ControlCorrespondencia,
+    DetalleActaEntrega,
+    ItemActaEntrega,
+    PlantillaActaEntrega,
+)
 
 MESES_ES = {
     1: "enero", 2: "febrero", 3: "marzo", 4: "abril",
@@ -238,6 +243,30 @@ def construir_contexto_carta(carta, cliente=None, recursos_empresa=None):
     return contexto
 
 
+def _construir_contexto_acta(carta, recursos_empresa=None):
+    """Construye el contexto para visualizar o exportar en PDF un Acta de Entrega."""
+    if recursos_empresa is None:
+        recursos_empresa = obtener_recursos_empresa()
+
+    cliente = Cliente.objects.filter(nit=carta.nit).first() if carta.nit else None
+    detalle = getattr(carta, "detalle_acta", None)
+    items_acta = carta.items_acta.all().order_by("orden", "id")
+    fecha_acta = carta.fecha or timezone.localdate()
+
+    ctx = {
+        "carta": carta,
+        "cliente": cliente,
+        "detalle": detalle,
+        "items_acta": items_acta,
+        "fecha_acta": fecha_acta,
+        "correlativo_carta": f"{carta.unidad_cites} {carta.correlativo_completo}".strip(),
+        "destino": carta.destino,
+        "nit": carta.nit or "No registrado",
+    }
+    ctx.update(recursos_empresa)
+    return ctx
+
+
 def lista_correspondencia(request):
     cartas = ControlCorrespondencia.objects.all().order_by("-gestion", "-numero")
     return render(request, "correspondencia/lista.html", {"cartas": cartas})
@@ -271,6 +300,239 @@ def crear_correspondencia(request):
         else:
             form = CorrespondenciaForm()
     return render(request, "correspondencia/crear.html", {"form": form, "clientes": clientes_habilitados})
+
+def listas_predefinidas_acta(request):
+    if request.method == "POST":
+        eliminar_id = request.POST.get("eliminar_id", "").strip()
+        if eliminar_id:
+            plantilla_del = PlantillaActaEntrega.objects.filter(pk=eliminar_id).first()
+            if plantilla_del:
+                nombre_del = plantilla_del.nombre
+                plantilla_del.delete()
+                messages.success(request, f'Lista predefinida "{nombre_del}" eliminada.')
+            return redirect("listas_predefinidas_acta")
+
+        editar_id = request.POST.get("editar_id", "").strip()
+        nombre = request.POST.get("nombre", "").strip().upper()
+        item_por_defecto = request.POST.get("item_por_defecto", "").strip().upper() or "1 DOCUMENTO"
+        documentos_predefinidos = request.POST.get("documentos_predefinidos", "").strip().upper()
+        observaciones_por_defecto = (
+            request.POST.get("observaciones_por_defecto", "").strip().upper()
+            or "DOCUMENTOS ORIGINALES"
+        )
+
+        if not nombre or not documentos_predefinidos:
+            messages.error(request, "Debes ingresar el nombre de la lista y los documentos que incluye.")
+            return redirect("listas_predefinidas_acta")
+
+        if editar_id:
+            plantilla = get_object_or_404(PlantillaActaEntrega, pk=editar_id)
+            duplicado = (
+                PlantillaActaEntrega.objects.filter(nombre__iexact=nombre)
+                .exclude(pk=plantilla.pk)
+                .exists()
+            )
+            if duplicado:
+                messages.error(request, f'Ya existe otra lista llamada "{nombre}".')
+                return redirect("listas_predefinidas_acta")
+
+            plantilla.nombre = nombre
+            plantilla.item_por_defecto = item_por_defecto
+            plantilla.documentos_predefinidos = documentos_predefinidos
+            plantilla.observaciones_por_defecto = observaciones_por_defecto
+            plantilla.save()
+            messages.success(request, f'Lista predefinida "{nombre}" actualizada.')
+        else:
+            if PlantillaActaEntrega.objects.filter(nombre__iexact=nombre).exists():
+                messages.error(request, f'Ya existe una lista predefinida con el nombre "{nombre}".')
+                return redirect("listas_predefinidas_acta")
+
+            PlantillaActaEntrega.objects.create(
+                nombre=nombre,
+                item_por_defecto=item_por_defecto,
+                documentos_predefinidos=documentos_predefinidos,
+                observaciones_por_defecto=observaciones_por_defecto,
+            )
+            messages.success(request, f'Lista predefinida "{nombre}" guardada.')
+
+        return redirect("listas_predefinidas_acta")
+
+    plantillas = PlantillaActaEntrega.objects.all().order_by("nombre")
+    return render(
+        request,
+        "correspondencia/listas_predefinidas.html",
+        {"plantillas": plantillas},
+    )
+def crear_acta_entrega(request):
+    """Crea un Acta de Entrega con correlativo automático y datos autocompletados desde Cliente."""
+    clientes = Cliente.objects.all().order_by("razon_social")
+    plantillas = PlantillaActaEntrega.objects.all().order_by("nombre")
+    cartas = ControlCorrespondencia.objects.all().order_by("-gestion", "-numero")
+    config_empresa, _ = ConfiguracionEmpresa.objects.get_or_create(id=1)
+    hoy = timezone.localdate()
+
+    if request.method == "POST":
+        fecha_str = request.POST.get("fecha_acta")
+        try:
+            fecha_acta = datetime.datetime.strptime(fecha_str, "%Y-%m-%d").date()
+        except (ValueError, TypeError):
+            fecha_acta = hoy
+
+        razon_social = request.POST.get("razon_social", "").strip()
+        nit = request.POST.get("nit", "").strip()
+        tipo_doc_gral = request.POST.get("tipo_documento_general", "").strip() or f"DOCUMENTOS GESTIÓN {fecha_acta.year}"
+        departamento = request.POST.get("departamento", "SANTA CRUZ").strip() or "SANTA CRUZ"
+
+        items_texto = request.POST.getlist("item_texto[]")
+        docs_list = request.POST.getlist("documentos_presentados[]")
+        periodos_list = request.POST.getlist("periodo[]")
+        gestiones_list = request.POST.getlist("gestion[]")
+        obs_list = request.POST.getlist("observaciones[]")
+
+        with transaction.atomic():
+            carta = ControlCorrespondencia.objects.create(
+                tipo_carta="ACTA_ENTREGA",
+                fecha=fecha_acta,
+                destino=razon_social,
+                nit=nit,
+                objeto=f"ACTA DE ENTREGA - {tipo_doc_gral}".upper(),
+            )
+
+            DetalleActaEntrega.objects.create(
+                correspondencia=carta,
+                departamento=departamento,
+                tipo_documento_general=tipo_doc_gral,
+                representante_legal=request.POST.get("representante_legal", "").strip(),
+                actividad_principal=request.POST.get("actividad_principal", "").strip(),
+                domicilio_tributario=request.POST.get("domicilio_tributario", "").strip(),
+                telefono=request.POST.get("telefono", "").strip(),
+                entregado_por=request.POST.get("entregado_por", "").strip(),
+                recibido_por=(request.POST.get("recibido_por", "").strip() or razon_social),
+            )
+
+            for idx, doc_txt in enumerate(docs_list):
+                doc_limpio = doc_txt.strip()
+                if not doc_limpio:
+                    continue
+                ItemActaEntrega.objects.create(
+                    correspondencia=carta,
+                    orden=idx + 1,
+                    item_texto=(items_texto[idx].strip() if idx < len(items_texto) and items_texto[idx].strip() else "1 DOCUMENTO"),
+                    documentos_presentados=doc_limpio,
+                    periodo=(periodos_list[idx].strip() if idx < len(periodos_list) else ""),
+                    gestion=(gestiones_list[idx].strip() if idx < len(gestiones_list) and gestiones_list[idx].strip() else str(fecha_acta.year)),
+                    observaciones=(obs_list[idx].strip() if idx < len(obs_list) else ""),
+                )
+
+        messages.success(request, f"Acta generada con correlativo {carta.unidad_cites} {carta.correlativo_completo}.")
+        return redirect("ver_acta_entrega", carta_id=carta.id)
+
+    return render(
+        request,
+        "correspondencia/crear_acta.html",
+        {
+            "clientes": clientes,
+            "plantillas": plantillas,
+            "cartas": cartas,
+            "config_empresa": config_empresa,
+            "hoy": hoy,
+            "fecha_valor": hoy,
+            "tipo_doc_default": f"DOCUMENTOS GESTIÓN {hoy.year}",
+            "editando": False,
+            "items_iniciales": [],
+        },
+    )
+
+
+def editar_acta_entrega(request, carta_id):
+    """Permite editar un Acta de Entrega ya creada conservando su correlativo."""
+    carta = get_object_or_404(ControlCorrespondencia, id=carta_id)
+    detalle, _ = DetalleActaEntrega.objects.get_or_create(correspondencia=carta)
+    clientes = Cliente.objects.all().order_by("razon_social")
+    plantillas = PlantillaActaEntrega.objects.all().order_by("nombre")
+    cartas = ControlCorrespondencia.objects.all().order_by("-gestion", "-numero")
+    config_empresa, _ = ConfiguracionEmpresa.objects.get_or_create(id=1)
+    hoy = timezone.localdate()
+
+    if request.method == "POST":
+        fecha_str = request.POST.get("fecha_acta")
+        try:
+            fecha_acta = datetime.datetime.strptime(fecha_str, "%Y-%m-%d").date()
+        except (ValueError, TypeError):
+            fecha_acta = carta.fecha or hoy
+
+        razon_social = request.POST.get("razon_social", "").strip()
+        nit = request.POST.get("nit", "").strip()
+        tipo_doc_gral = request.POST.get("tipo_documento_general", "").strip() or f"DOCUMENTOS GESTIÓN {fecha_acta.year}"
+        departamento = request.POST.get("departamento", "SANTA CRUZ").strip() or "SANTA CRUZ"
+
+        items_texto = request.POST.getlist("item_texto[]")
+        docs_list = request.POST.getlist("documentos_presentados[]")
+        periodos_list = request.POST.getlist("periodo[]")
+        gestiones_list = request.POST.getlist("gestion[]")
+        obs_list = request.POST.getlist("observaciones[]")
+
+        with transaction.atomic():
+            carta.fecha = fecha_acta
+            carta.destino = razon_social
+            carta.nit = nit
+            carta.objeto = f"ACTA DE ENTREGA - {tipo_doc_gral}".upper()
+            carta.save()
+
+            detalle.departamento = departamento
+            detalle.tipo_documento_general = tipo_doc_gral
+            detalle.representante_legal = request.POST.get("representante_legal", "").strip()
+            detalle.actividad_principal = request.POST.get("actividad_principal", "").strip()
+            detalle.domicilio_tributario = request.POST.get("domicilio_tributario", "").strip()
+            detalle.telefono = request.POST.get("telefono", "").strip()
+            detalle.entregado_por = request.POST.get("entregado_por", "").strip()
+            detalle.recibido_por = (request.POST.get("recibido_por", "").strip() or razon_social)
+            detalle.save()
+
+            carta.items_acta.all().delete()
+            for idx, doc_txt in enumerate(docs_list):
+                doc_limpio = doc_txt.strip()
+                if not doc_limpio:
+                    continue
+                ItemActaEntrega.objects.create(
+                    correspondencia=carta,
+                    orden=idx + 1,
+                    item_texto=(items_texto[idx].strip() if idx < len(items_texto) and items_texto[idx].strip() else "1 DOCUMENTO"),
+                    documentos_presentados=doc_limpio,
+                    periodo=(periodos_list[idx].strip() if idx < len(periodos_list) else ""),
+                    gestion=(gestiones_list[idx].strip() if idx < len(gestiones_list) and gestiones_list[idx].strip() else str(fecha_acta.year)),
+                    observaciones=(obs_list[idx].strip() if idx < len(obs_list) else ""),
+                )
+
+        messages.success(request, f"Acta {carta.unidad_cites} {carta.correlativo_completo} actualizada.")
+        return redirect("ver_acta_entrega", carta_id=carta.id)
+
+    cliente_sel = Cliente.objects.filter(nit=carta.nit).first() if carta.nit else None
+    items_iniciales = list(carta.items_acta.all().order_by("orden", "id"))
+
+    return render(
+        request,
+        "correspondencia/crear_acta.html",
+        {
+            "carta": carta,
+            "detalle": detalle,
+            "clientes": clientes,
+            "plantillas": plantillas,
+            "cartas": cartas,
+            "config_empresa": config_empresa,
+            "hoy": hoy,
+            "fecha_valor": carta.fecha or hoy,
+            "tipo_doc_default": detalle.tipo_documento_general or f"DOCUMENTOS GESTIÓN {hoy.year}",
+            "cliente_seleccionado": cliente_sel,
+            "items_iniciales": items_iniciales,
+            "editando": True,
+        },
+    )
+def ver_acta_entrega(request, carta_id):
+    """Muestra el Acta de Entrega en vista previa membretada lista para imprimir."""
+    carta = get_object_or_404(ControlCorrespondencia, id=carta_id)
+    contexto = _construir_contexto_acta(carta)
+    return render(request, "correspondencia/acta_entrega.html", contexto)
 
 
 def editar_correspondencia(request, carta_id):
@@ -384,7 +646,29 @@ def generar_pdf_carta(request, carta_id):
     carta = get_object_or_404(ControlCorrespondencia, id=carta_id)
     contexto = construir_contexto_carta(carta)
 
-    html_string = render_to_string("correspondencia/documento.html", contexto, request=request)
+    carta_cobro = CartaCobro.objects.filter(correspondencia=carta).select_related("cliente").first()
+    if carta_cobro:
+        recibos = ReciboCajaChica.objects.filter(
+            carta_cobro=carta_cobro, estado="activo"
+        ).order_by("fecha", "id")
+        fecha_ref = carta.fecha or carta_cobro.fecha_emision
+        contexto.update({
+            "carta": carta_cobro,
+            "recibos": recibos,
+            "cliente": carta_cobro.cliente,
+            "fecha_formateada": f"Santa Cruz de la Sierra, {fecha_ref.day} de {MESES_ES[fecha_ref.month]} del {fecha_ref.year}",
+            "correlativo_carta": f"{carta.unidad_cites} {carta.correlativo_completo}".strip(),
+            "modo_pdf": True,
+        })
+        template_name = "caja_chica/carta_cobro.html"
+    elif carta.tipo_carta == "ACTA_ENTREGA":
+        contexto.update(_construir_contexto_acta(carta))
+        contexto["modo_pdf"] = True
+        template_name = "correspondencia/acta_entrega.html"
+    else:
+        template_name = "correspondencia/documento.html"
+
+    html_string = render_to_string(template_name, contexto, request=request)
     base_url = request.build_absolute_uri("/")
     html_con_base = f'<base href="{base_url}">{html_string}'
 
@@ -468,13 +752,11 @@ def generacion_masiva(request):
                 cliente = get_object_or_404(Cliente, id=c_id)
                 razon_cliente_norm = normalizar_texto(cliente.razon_social)
 
-                # 1. Coincidencia exacta normalizada ("RODAMAGRO SRL" == "RODAMAGRO SRL")
                 factura_match = next(
                     (f for f in facturas_procesadas if not f["usado"] and f["cliente_norm"] == razon_cliente_norm),
                     None,
                 )
 
-                # 2. Respaldo por inclusión parcial si no hubo coincidencia exacta
                 if not factura_match and razon_cliente_norm:
                     factura_match = next(
                         (

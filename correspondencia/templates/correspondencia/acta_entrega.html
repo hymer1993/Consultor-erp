@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+{% block title %}Acta de Entrega de Documentos{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --rosa-fuerte: #B51E32;
+        --azul-grisaceo: #1B367C;
+        --rojo-iconos: #B51E32;
+        --azul-tablas: #1B367C;
+    }
+
+    .preview-wrapper {
+        background-color: #cbd5e1;
+        min-height: 100%;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        overflow-y: auto;
+    }
+
+    .print-toolbar {
+        width: 21.59cm;
+        display: flex;
+        justify-content: flex-end;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+    .btn-print {
+        padding: 6px 14px;
+        background-color: #fff;
+        color: #000;
+        border: 1px solid #64748b;
+        cursor: pointer;
+        font-size: 11.5px;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .page {
+        background-color: #ffffff;
+        width: 21.59cm;
+        min-height: 27.94cm;
+        height: 27.94cm;
+        position: relative;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.35);
+        flex-shrink: 0;
+        font-family: Arial, Helvetica, sans-serif;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+
+    .watermark {
+        position: absolute;
+        top: 52%;
+        left: 50%;
+        width: 74%;
+        height: 74%;
+        transform: translate(-50%, -50%);
+        opacity: 0.11;
+        object-fit: contain;
+        pointer-events: none;
+        z-index: 1;
+    }
+
+    .content-wrapper {
+        padding: 0.65cm 1.5cm 2.3cm 1.5cm;
+        position: relative;
+        z-index: 2;
+        box-sizing: border-box;
+        background: transparent;
+    }
+
+    .header {
+        margin-bottom: 6px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .logo-img {
+        max-height: 64px;
+        max-width: 270px;
+        object-fit: contain;
+        margin-bottom: 4px;
+    }
+
+    .logo-text h1 {
+        font-size: 21px;
+        font-weight: bold;
+        color: var(--azul-grisaceo);
+        line-height: 1;
+        margin: 0 0 2px 0;
+    }
+
+    .logo-text h2 {
+        font-size: 10px;
+        color: var(--rosa-fuerte);
+        letter-spacing: 1px;
+        font-weight: bold;
+        margin: 0;
+    }
+
+    .header-line {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 25%, var(--azul-grisaceo) 25%, var(--azul-grisaceo) 100%);
+        margin-top: 5px;
+        display: block;
+    }
+
+    .acta-titulo {
+        text-align: center;
+        font-size: 16px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: #000;
+        margin: 8px 0 6px 0;
+    }
+
+    .acta-top-meta {
+        display: grid;
+        grid-template-columns: 1fr auto 1fr;
+        align-items: center;
+        font-size: 10.5px;
+        font-weight: bold;
+        color: #000;
+        margin-bottom: 8px;
+    }
+
+    .acta-section {
+        margin-bottom: 8px;
+        border: 1px solid #64748b;
+        background-color: transparent;
+    }
+
+    .acta-section-header {
+        font-weight: bold;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        border-bottom: 1px solid #64748b;
+        padding: 4px 8px;
+        background-color: var(--azul-tablas);
+        color: #ffffff;
+    }
+
+    .acta-section-content {
+        padding: 0;
+        font-size: 10px;
+        background-color: transparent;
+    }
+
+    .row-general {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 8px;
+    }
+
+    .client-info-row {
+        display: flex;
+        padding: 2px 8px;
+        border-bottom: 1px solid #cbd5e1;
+        line-height: 1.15;
+    }
+
+    .client-info-row:last-child {
+        border-bottom: none;
+    }
+
+    .client-label {
+        font-weight: bold;
+        width: 195px;
+        flex-shrink: 0;
+        text-transform: uppercase;
+        font-size: 9.5px;
+    }
+
+    .client-value {
+        flex-grow: 1;
+        font-size: 9.8px;
+    }
+
+    .constancia-text {
+        padding: 4px 8px;
+        margin: 0;
+        font-size: 10px;
+        line-height: 1.25;
+        background-color: transparent;
+        border-bottom: 1px solid #64748b;
+    }
+
+    .acta-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.8px;
+        background-color: transparent;
+    }
+
+    .acta-table th {
+        border: 1px solid #64748b;
+        padding: 5px 6px;
+        text-transform: uppercase;
+        text-align: center;
+        background-color: var(--azul-tablas);
+        color: #ffffff;
+        font-weight: bold;
+        font-size: 9.2px;
+    }
+
+    .acta-table td {
+        border: 1px solid #64748b;
+        padding: 6px 7px;
+        vertical-align: top;
+        color: #000;
+        line-height: 1.25;
+        background-color: transparent;
+    }
+
+    .acta-table th:nth-child(1), .acta-table td:nth-child(1) { width: 13%; text-align: center; white-space: nowrap; }
+    .acta-table th:nth-child(2), .acta-table td:nth-child(2) { width: 18%; text-align: left; }
+    .acta-table th:nth-child(3), .acta-table td:nth-child(3) { width: 32%; text-align: left; }
+    .acta-table th:nth-child(4), .acta-table td:nth-child(4) { width: 11%; text-align: center; }
+    .acta-table th:nth-child(5), .acta-table td:nth-child(5) { width: 9%; text-align: center; }
+    .acta-table th:nth-child(6), .acta-table td:nth-child(6) { width: 17%; text-align: left; }
+
+    .acta-cierre {
+        margin-top: 10px;
+        margin-bottom: 12px;
+        font-size: 10px;
+        text-align: justify;
+    }
+
+    .signatures-container {
+        display: flex;
+        justify-content: space-between;
+        gap: 36px;
+        margin-top: 68px;
+        page-break-inside: avoid;
+    }
+
+    .signature-block {
+        width: 48%;
+        text-align: center;
+    }
+
+    .signature-line {
+        border-top: 1px solid #000;
+        width: 145px;
+        margin: 0 auto 5px auto;
+    }
+
+    .signature-details {
+        font-size: 9.5px;
+        line-height: 1.3;
+    }
+
+    .signature-role {
+        display: block;
+        font-weight: bold;
+        font-size: 9.5px;
+    }
+
+    .signature-person {
+        display: block;
+        min-height: 13px;
+        font-size: 9.5px;
+    }
+
+    .signature-empresa {
+        display: block;
+        font-size: 9px;
+    }
+
+    .footer {
+        position: absolute;
+        bottom: 16px;
+        left: 0;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 6px 1.5cm 10px 1.5cm;
+        background-color: transparent;
+        z-index: 10;
+    }
+
+    .footer-line {
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, var(--rosa-fuerte) 0%, var(--rosa-fuerte) 22%, var(--azul-grisaceo) 22%, var(--azul-grisaceo) 100%);
+        margin-bottom: 8px;
+    }
+
+    .footer-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        padding: 0 5px;
+    }
+
+    .footer-col {
+        display: flex;
+        align-items: flex-start;
+        gap: 7px;
+        width: 33%;
+        font-size: 9.5px;
+        color: var(--azul-grisaceo);
+        line-height: 1.35;
+    }
+
+    .footer-col p { margin: 0; }
+
+    .footer-col svg {
+        width: 20px;
+        height: 20px;
+        fill: none;
+        stroke: var(--rojo-iconos);
+        stroke-width: 1.5;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex-shrink: 0;
+        margin-top: 2px;
+    }
+
+    .bottom-bar {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 16px;
+        background-color: var(--rosa-fuerte);
+        z-index: 20;
+    }
+
+    {% if modo_pdf %}
+    .preview-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+    }
+    .print-toolbar, .no-print {
+        display: none !important;
+    }
+    .page {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+    }
+    {% endif %}
+
+    @media print {
+        @page { size: letter; margin: 0; }
+        html, body { margin: 0; padding: 0; background: #fff; }
+        body * { visibility: hidden; }
+        .page, .page * { visibility: visible; }
+        .print-toolbar, .no-print { display: none !important; }
+        .preview-wrapper { display: block !important; padding: 0 !important; margin: 0 !important; background: #fff !important; }
+        .page {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 21.59cm !important;
+            height: 27.94cm !important;
+            overflow: hidden !important;
+            box-shadow: none !important;
+        }
+        * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="preview-wrapper">
+    {% if not modo_pdf %}
+    <div class="print-toolbar no-print">
+        <a href="{% url 'editar_acta_entrega' carta.id %}" class="btn-print">✏️ Editar Acta</a>
+        <button type="button" class="btn-print" onclick="window.print()">🖨️ Imprimir Acta</button>
+    </div>
+    {% endif %}
+
+    <div class="page">
+        {% if marca_agua_b64 %}
+            <img src="{{ marca_agua_b64 }}" class="watermark" alt="Marca de Agua">
+        {% elif config_empresa.logo_marca_agua %}
+            <img src="{{ config_empresa.logo_marca_agua.url }}" class="watermark" alt="Marca de Agua">
+        {% endif %}
+
+        <div class="content-wrapper">
+            <div class="header">
+                {% if logo_b64 %}
+                    <img src="{{ logo_b64 }}" class="logo-img" alt="Logo Empresa">
+                {% elif config_empresa.logo %}
+                    <img src="{{ config_empresa.logo.url }}" class="logo-img" alt="Logo Empresa">
+                {% else %}
+                    <div class="logo-text">
+                        <h1>{{ config_empresa.nombre|upper|default:"BUSINESS ADVISORS" }}</h1>
+                        <h2>BRAVO TORREZ &amp; ASOCIADOS S.R.L.</h2>
+                    </div>
+                {% endif %}
+                <div class="header-line"></div>
+            </div>
+
+            <div class="acta-titulo">ACTA DE ENTREGA DE DOCUMENTOS</div>
+
+            <div class="acta-top-meta">
+                <span></span>
+                <span style="text-align: center;">{{ correlativo_carta }}</span>
+                <span style="text-align: right;">FECHA: {{ fecha_acta|date:"d/m/Y" }}</span>
+            </div>
+
+            <div class="acta-section">
+                <div class="acta-section-header">INFORMACIÓN GENERAL</div>
+                <div class="acta-section-content row-general">
+                    <div>DEPARTAMENTO: <strong>{{ detalle.departamento|default:"SANTA CRUZ" }}</strong></div>
+                    <div>TIPO DE DOCUMENTO: <strong>{{ detalle.tipo_documento_general|default:carta.objeto }}</strong></div>
+                </div>
+            </div>
+
+            <div class="acta-section">
+                <div class="acta-section-header">INFORMACIÓN DEL CLIENTE:</div>
+                <div class="acta-section-content">
+                    <div class="client-info-row">
+                        <div class="client-label">NIT:</div>
+                        <div class="client-value">{{ nit|default:"" }}</div>
+                    </div>
+                    <div class="client-info-row">
+                        <div class="client-label">NOMBRE O RAZÓN SOCIAL:</div>
+                        <div class="client-value">{{ destino }}</div>
+                    </div>
+                    <div class="client-info-row">
+                        <div class="client-label">REPRESENTANTE LEGAL:</div>
+                        <div class="client-value">{{ detalle.representante_legal|default:"" }}</div>
+                    </div>
+                    <div class="client-info-row">
+                        <div class="client-label">ACTIVIDAD PRINCIPAL:</div>
+                        <div class="client-value">{{ detalle.actividad_principal|default:"" }}</div>
+                    </div>
+                    <div class="client-info-row">
+                        <div class="client-label">DOMICILIO TRIBUTARIO:</div>
+                        <div class="client-value">{{ detalle.domicilio_tributario|default:"" }}</div>
+                    </div>
+                    <div class="client-info-row">
+                        <div class="client-label">TELEFONO:</div>
+                        <div class="client-value">{{ detalle.telefono|default:"" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="acta-section">
+                <div class="acta-section-header">CONSTANCIA DE ENTREGA</div>
+                <p class="constancia-text">
+                    Por la presente se da constancia de la ENTREGA de los documentos citados mediante la presente acta de documentos emitidos.
+                </p>
+
+                <table class="acta-table">
+                    <thead>
+                        <tr>
+                            <th>ÍTEM</th>
+                            <th>ENTIDAD / TIPO</th>
+                            <th>DOCUMENTOS PRESENTADOS</th>
+                            <th>PERÍODOS</th>
+                            <th>GESTIÓN</th>
+                            <th>OBSERVACIONES</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items_acta %}
+                        <tr class="fila-acta-item" data-raw="{{ item.documentos_presentados|escape }}">
+                            <td>{{ item.item_texto }}</td>
+                            <td class="col-entidad"></td>
+                            <td class="col-docs">{{ item.documentos_presentados }}</td>
+                            <td>{{ item.periodo }}</td>
+                            <td>{{ item.gestion }}</td>
+                            <td>{{ item.observaciones }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; padding: 10px;">Sin documentos registrados en el acta.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="acta-cierre">
+                Como constancia de aceptación satisfactoria, ambas partes firman el presente documento.
+            </div>
+
+            <div class="signatures-container">
+                <div class="signature-block">
+                    <div class="signature-line"></div>
+                    <div class="signature-details">
+                        <span class="signature-role">ENTREGUE CONFORME</span>
+                        <span class="signature-person">{{ detalle.entregado_por|default:config_empresa.rep_nombre|default:"" }}</span>
+                        <span class="signature-empresa">{{ config_empresa.nombre|default:"" }}</span>
+                    </div>
+                </div>
+
+                <div class="signature-block">
+                    <div class="signature-line"></div>
+                    <div class="signature-details">
+                        <span class="signature-role">RECIBI CONFORME</span>
+                        <span class="signature-person"></span>
+                        <span class="signature-empresa">{{ detalle.recibido_por|default:cliente.razon_social|default:destino }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-line"></div>
+            <div class="footer-content">
+                <div class="footer-col">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="9" y1="5" x2="15" y2="5"></line><line x1="9" y1="8" x2="15" y2="8"></line><circle cx="12" cy="18" r="1"></circle></svg>
+                    <div>
+                        <p>(591) 33-449010</p>
+                        <p>(591) 784-63395</p>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2" ry="2"></rect><polyline points="3 7 12 13 21 7"></polyline><path d="M 8 15 L 12 11 L 16 15"></path></svg>
+                    <div>
+                        <p>info@btyasociados.com</p>
+                        <p>gerencia.mauricio@btyasociados.com</p>
+                        <p>www.btyasociados.com</p>
+                    </div>
+                </div>
+                <div class="footer-col">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"></path><circle cx="12" cy="9" r="2.5"></circle></svg>
+                    <div>
+                        <p>{{ config_empresa.direccion|default:"Barrio 12 de Octubre, Radial 27 entre 3er y 4to anillo - Calle 9 Elvira de Chávez Nº 5" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-bar"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll(".fila-acta-item").forEach(function (tr) {
+        const raw = (tr.dataset.raw || "").trim();
+        const idx = raw.indexOf(":");
+        const tdEntidad = tr.querySelector(".col-entidad");
+        const tdDocs = tr.querySelector(".col-docs");
+        if (idx > 0 && idx < 45) {
+            tdEntidad.textContent = raw.slice(0, idx).trim();
+            tdDocs.textContent = raw.slice(idx + 1).trim();
+        } else {
+            tdEntidad.textContent = "";
+            tdDocs.textContent = raw;
+        }
+    });
+});
+</script>
+{% endblock %}

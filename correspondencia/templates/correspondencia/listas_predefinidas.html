@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% block title %}Listas Predefinidas para Actas de Entrega{% endblock %}
+
+{% block extra_css %}
+<style>
+    .lp-page {
+        padding: 10px 14px;
+        background-color: #e6edf5;
+        min-height: 100%;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #0f172a;
+        box-sizing: border-box;
+    }
+
+    .lp-panel {
+        background: #ffffff;
+        border: 1px solid #94a3b8;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .lp-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+        background: #f8fafc;
+        border-bottom: 1px solid #cbd5e1;
+    }
+
+    .lp-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: #1B367C;
+        margin: 0;
+    }
+
+    .lp-btn-secondary {
+        padding: 4px 10px;
+        background: #e2e8f0;
+        color: #0f172a;
+        border: 1px solid #64748b;
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: bold;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+    }
+
+    .lp-btn-secondary:hover {
+        background: #cbd5e1;
+    }
+
+    .lp-body {
+        padding: 10px 12px;
+    }
+
+    .lp-msg {
+        padding: 5px 10px;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: bold;
+        background: #f1f5f9;
+        border-left: 3px solid #1B367C;
+        color: #0f172a;
+    }
+
+    .lp-box {
+        border: 1px solid #94a3b8;
+        margin-bottom: 10px;
+        background: #ffffff;
+    }
+
+    .lp-box-title {
+        background: #1B367C;
+        color: #ffffff;
+        padding: 4px 10px;
+        font-size: 10px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+    }
+
+    .lp-form-row {
+        display: grid;
+        grid-template-columns: 1.5fr 0.9fr 2.2fr 1.2fr auto;
+        gap: 8px;
+        align-items: end;
+        padding: 8px 10px;
+    }
+
+    .lp-field label {
+        display: block;
+        font-size: 9.5px;
+        font-weight: bold;
+        text-transform: uppercase;
+        color: #334155;
+        margin-bottom: 3px;
+    }
+
+    .lp-input {
+        width: 100%;
+        padding: 4px 7px;
+        border: 1px solid #94a3b8;
+        border-radius: 2px;
+        font-size: 11px;
+        font-family: Arial, Helvetica, sans-serif;
+        box-sizing: border-box;
+        color: #0f172a;
+        background: #ffffff;
+    }
+
+    .lp-input:focus {
+        outline: none;
+        border-color: #1B367C;
+        background: #f8fafc;
+    }
+
+    .lp-actions {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+    }
+
+    .lp-btn-save {
+        padding: 5px 11px;
+        background: #1B367C;
+        color: #ffffff;
+        border: 1px solid #1B367C;
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .lp-btn-save:hover {
+        background: #14285c;
+    }
+
+    .lp-btn-cancel {
+        padding: 5px 8px;
+        background: #f1f5f9;
+        color: #334155;
+        border: 1px solid #94a3b8;
+        border-radius: 2px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .lp-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 11px;
+    }
+
+    .lp-table th {
+        background: #1B367C;
+        color: #ffffff;
+        border: 1px solid #64748b;
+        padding: 5px 8px;
+        text-align: left;
+        font-size: 10px;
+        text-transform: uppercase;
+    }
+
+    .lp-table td {
+        border: 1px solid #cbd5e1;
+        padding: 5px 8px;
+        vertical-align: middle;
+    }
+
+    .lp-table tr:nth-child(even) td {
+        background: #f8fafc;
+    }
+
+    .lp-row-btns {
+        display: flex;
+        gap: 4px;
+        justify-content: center;
+    }
+
+    .lp-icon-btn {
+        width: 24px;
+        height: 22px;
+        border: 1px solid #64748b;
+        background: #ffffff;
+        color: #0f172a;
+        font-size: 11px;
+        cursor: pointer;
+        border-radius: 2px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .lp-icon-btn:hover {
+        background: #e2e8f0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lp-page">
+    <div class="lp-panel">
+        <div class="lp-header">
+            <h1 class="lp-title">Listas Predefinidas para Actas de Entrega</h1>
+            <a href="{% url 'crear_acta_entrega' %}" class="lp-btn-secondary">Ir a Crear Acta de Entrega</a>
+        </div>
+
+        <div class="lp-body">
+            {% if messages %}
+                {% for msg in messages %}
+                    <div class="lp-msg">{{ msg }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="lp-box">
+                <div class="lp-box-title" id="tituloFormularioLista">Nueva Lista Predefinida</div>
+                <form method="post" id="formListaPredefinida" class="lp-form-row">
+                    {% csrf_token %}
+                    <input type="hidden" name="editar_id" id="campoEditarId" value="">
+
+                    <div class="lp-field">
+                        <label for="campoNombre">Nombre de Lista</label>
+                        <input type="text" name="nombre" id="campoNombre" class="lp-input" placeholder="Ej. CAJA NACIONAL" required>
+                    </div>
+
+                    <div class="lp-field">
+                        <label for="campoItem">Ítem</label>
+                        <input type="text" name="item_por_defecto" id="campoItem" class="lp-input" value="3 DOCUMENTOS" required>
+                    </div>
+
+                    <div class="lp-field">
+                        <label for="campoDocs">Documentos que Incluye</label>
+                        <input type="text" name="documentos_predefinidos" id="campoDocs" class="lp-input" placeholder="FORMULARIO, PLANILLA DE SUELDO, DEPOSITO CNS" required>
+                    </div>
+
+                    <div class="lp-field">
+                        <label for="campoObs">Observaciones</label>
+                        <input type="text" name="observaciones_por_defecto" id="campoObs" class="lp-input" value="DOCUMENTOS ORIGINALES">
+                    </div>
+
+                    <div class="lp-actions">
+                        <button type="submit" class="lp-btn-save" id="btnSubmitLista">Guardar</button>
+                        <button type="button" class="lp-btn-cancel" id="btnCancelarEdicion" style="display: none;">Cancelar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="lp-box" style="margin-bottom: 0;">
+                <div class="lp-box-title">Listas Guardadas</div>
+                <table class="lp-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%;">Nombre</th>
+                            <th style="width: 14%;">Ítem</th>
+                            <th style="width: 38%;">Documentos</th>
+                            <th style="width: 19%;">Observaciones</th>
+                            <th style="width: 9%; text-align: center;">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in plantillas %}
+                        <tr>
+                            <td><strong>{{ p.nombre }}</strong></td>
+                            <td>{{ p.item_por_defecto }}</td>
+                            <td>{{ p.documentos_predefinidos }}</td>
+                            <td>{{ p.observaciones_por_defecto }}</td>
+                            <td>
+                                <div class="lp-row-btns">
+                                    <button
+                                        type="button"
+                                        class="lp-icon-btn btn-editar-lista"
+                                        title="Editar"
+                                        data-id="{{ p.id }}"
+                                        data-nombre="{{ p.nombre|escape }}"
+                                        data-item="{{ p.item_por_defecto|escape }}"
+                                        data-docs="{{ p.documentos_predefinidos|escape }}"
+                                        data-obs="{{ p.observaciones_por_defecto|escape }}"
+                                    >✏️</button>
+                                    <form method="post" style="display: inline; margin: 0;" onsubmit="return confirm('¿Eliminar la lista {{ p.nombre|escapejs }}?');">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="eliminar_id" value="{{ p.id }}">
+                                        <button type="submit" class="lp-icon-btn" title="Eliminar">✕</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; padding: 10px; color: #64748b;">No hay listas predefinidas guardadas.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const campoEditarId = document.getElementById("campoEditarId");
+    const campoNombre = document.getElementById("campoNombre");
+    const campoItem = document.getElementById("campoItem");
+    const campoDocs = document.getElementById("campoDocs");
+    const campoObs = document.getElementById("campoObs");
+    const tituloFormulario = document.getElementById("tituloFormularioLista");
+    const btnSubmit = document.getElementById("btnSubmitLista");
+    const btnCancelar = document.getElementById("btnCancelarEdicion");
+
+    function limpiarEdicion() {
+        campoEditarId.value = "";
+        campoNombre.value = "";
+        campoItem.value = "3 DOCUMENTOS";
+        campoDocs.value = "";
+        campoObs.value = "DOCUMENTOS ORIGINALES";
+        tituloFormulario.textContent = "Nueva Lista Predefinida";
+        btnSubmit.textContent = "Guardar";
+        btnCancelar.style.display = "none";
+    }
+
+    document.querySelectorAll(".btn-editar-lista").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            campoEditarId.value = this.dataset.id || "";
+            campoNombre.value = this.dataset.nombre || "";
+            campoItem.value = this.dataset.item || "3 DOCUMENTOS";
+            campoDocs.value = this.dataset.docs || "";
+            campoObs.value = this.dataset.obs || "DOCUMENTOS ORIGINALES";
+            tituloFormulario.textContent = `Editando Lista: ${this.dataset.nombre || ""}`;
+            btnSubmit.textContent = "Actualizar";
+            btnCancelar.style.display = "inline-flex";
+            campoNombre.focus();
+        });
+    });
+
+    btnCancelar.addEventListener("click", limpiarEdicion);
+});
+</script>
+{% endblock %}
