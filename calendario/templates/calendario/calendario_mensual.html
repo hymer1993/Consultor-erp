@@ -1,0 +1,1072 @@
+{% extends "base.html" %}
+
+{% block title %}Calendario - {{ nombre_mes }} {{ anio }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cal-shell {
+    display: grid;
+    grid-template-columns: 245px 1fr;
+    gap: 10px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Barra lateral izquierda */
+  .cal-side {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cal-side-top {
+    background: #1b365d;
+    color: #ffffff;
+    padding: 6px 9px;
+    font-weight: bold;
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cal-filter-box {
+    padding: 6px 8px;
+    border-bottom: 1px solid #e2e8f0;
+    background: #f8fafc;
+  }
+  .cal-search-row {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .cal-search-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 7px;
+    font-size: 10.5px;
+    font-family: inherit;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    background: #ffffff;
+    color: #0f172a;
+  }
+  .cal-search-input:focus {
+    outline: none;
+    border-color: #1b365d;
+  }
+  .btn-clear-filter {
+    text-decoration: none;
+    background: #e2e8f0;
+    color: #1e293b;
+    border-radius: 3px;
+    padding: 3px 6px;
+    font-size: 9.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .btn-clear-filter:hover { background: #cbd5e1; }
+  .cal-filter-meta {
+    margin-top: 3px;
+    font-size: 9px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .cal-side-list {
+    padding: 7px 9px;
+    overflow-y: auto;
+    flex: 1;
+  }
+  .side-date-hdr {
+    font-size: 10px;
+    font-weight: 800;
+    color: #1b365d;
+    background: #eef3f8;
+    border-radius: 3px;
+    padding: 2px 6px;
+    margin-top: 7px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .side-date-hdr:first-child { margin-top: 0; }
+  .side-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 3px 4px;
+    border-bottom: 1px dashed #e2e8f0;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .side-item-row:last-child { border-bottom: none; }
+  .side-item-main { flex: 1; min-width: 0; }
+  .side-item-title {
+    font-weight: 600;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .side-item-sub {
+    font-size: 9px;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .btn-edit-inline {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #1b365d;
+    border-radius: 2px;
+    padding: 1px 4px;
+    font-size: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .btn-edit-inline:hover {
+    background: #eff6ff;
+    border-color: #1b365d;
+  }
+  .exc-pill-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    font-size: 9.5px;
+    background: #fffbeb;
+    border: 1px solid #fcd34d;
+    border-radius: 3px;
+    padding: 3px 6px;
+    margin-bottom: 4px;
+  }
+  .exc-x {
+    color: #b91c1c;
+    text-decoration: none;
+    font-weight: bold;
+    padding: 0 3px;
+  }
+
+  /* Panel principal */
+  .cal-panel {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .cal-banner {
+    background: #eef3f8;
+    border-bottom: 1px solid #b6c4d4;
+    padding: 6px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cal-nav { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .cal-nav-btn {
+    text-decoration: none;
+    color: #102a43;
+    background: #ffffff;
+    border: 1px solid #9fb3c8;
+    padding: 3px 8px;
+    border-radius: 3px;
+    font-size: 10.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .cal-nav-btn:hover { background: #dbeafe; border-color: #1b365d; }
+  .cal-nav-btn.btn-jpg-accion {
+    background: #1b365d;
+    color: #ffffff;
+    border-color: #1b365d;
+  }
+  .cal-nav-btn.btn-jpg-accion:hover { background: #122542; }
+
+  .cal-body-scroll {
+    padding: 10px 12px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* =========================================================================
+     AFICHE MENSUAL CON DÍAS COMPLETOS
+     ========================================================================= */
+  .poster-mensual {
+    width: 960px;
+    background: #1b365d;
+    border: 1px solid #1b365d;
+    display: grid;
+    grid-template-columns: 590px 370px;
+    align-items: stretch;
+    position: relative;
+  }
+  .poster-left {
+    padding: 18px 20px;
+    background: #ffffff;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+  }
+
+  .poster-watermark-img {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 290px;
+    max-height: 290px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0.14;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .poster-watermark-text {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-around;
+    align-items: center;
+    padding: 40px 10px;
+    opacity: 0.08;
+    mix-blend-mode: multiply;
+    user-select: none;
+  }
+  .poster-watermark-line {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #1b365d;
+    transform: rotate(-20deg);
+    white-space: nowrap;
+  }
+
+  .poster-content-layer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    flex: 1;
+  }
+
+  .poster-title-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .poster-logo-box {
+    width: 185px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
+  }
+  .poster-logo-img {
+    max-width: 185px;
+    max-height: 74px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .poster-brand-logo-fallback {
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 5px;
+    background: #1b365d;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+  }
+  .poster-heading-group {
+    min-width: 0;
+    flex: 1;
+  }
+  .poster-main-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1b365d;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+  .poster-sub-title {
+    font-size: 10px;
+    font-weight: 600;
+    color: #475569;
+    margin-top: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .poster-month-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: #1b365d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .poster-dow-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    background: #cfd5dc;
+    color: #1e293b;
+    font-weight: 700;
+    font-size: 9.5px;
+    text-align: center;
+    padding: 6px 2px;
+    margin-bottom: 4px;
+    letter-spacing: 0.2px;
+  }
+  .poster-dow-row > div {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .poster-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .poster-cell {
+    min-height: 60px;
+    padding: 4px 5px;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+  }
+  .poster-cell.outside { background: #f8fafc; color: #94a3b8; }
+  .poster-cell.weekend { background: #fafafa; }
+  .poster-cell.holiday { background: #fff1f2; border-color: #fda4af; }
+  .poster-cell.selected { outline: 2px solid #1b365d; background: #eff6ff; }
+
+  .poster-day-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .poster-day-num {
+    font-size: 12px;
+    font-weight: 700;
+    color: #0f172a;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  .poster-cell.outside .poster-day-num { color: #94a3b8; font-weight: normal; }
+  .poster-cell.holiday .poster-day-num {
+    background: #e11d48;
+    color: #ffffff;
+  }
+  .poster-nit-tag {
+    background: #1b365d;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 2px;
+  }
+  .poster-ev-chip {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .chip-lcv { background: #84cc16; color: #0f172a; }
+  .chip-sub { background: #06b6d4; color: #ffffff; }
+  .chip-mt { background: #e11d48; color: #ffffff; }
+  .chip-agu { background: #9333ea; color: #ffffff; }
+  .chip-fin { background: #f59e0b; color: #0f172a; }
+  .chip-tr { background: #0d9488; color: #ffffff; }
+  .completado { text-decoration: line-through; opacity: 0.55; }
+
+  .poster-preventive-note {
+    margin-top: 12px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #1b365d;
+    border-radius: 3px;
+    padding: 9px 11px;
+    font-size: 10px;
+    color: #1e293b;
+    line-height: 1.4;
+  }
+  .poster-preventive-title {
+    font-weight: 800;
+    color: #1b365d;
+    text-transform: uppercase;
+    font-size: 9.5px;
+    letter-spacing: 0.4px;
+    margin-bottom: 3px;
+  }
+
+  /* Columna lateral derecha del afiche */
+  .poster-right {
+    background: #1b365d;
+    color: #ffffff;
+    padding: 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    height: 100%;
+  }
+  .poster-key-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .poster-key-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    width: fit-content;
+  }
+  .poster-sec-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: #fde047;
+    border-bottom: 1px solid rgba(255,255,255,0.22);
+    padding-bottom: 3px;
+    margin-top: 8px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .poster-sec-title:first-child { margin-top: 0; }
+
+  .grp-imp-row {
+    margin-bottom: 6px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .grp-imp-fecha {
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 1px;
+  }
+  .grp-emp-compact {
+    font-size: 9.5px;
+    color: #e2e8f0;
+    line-height: 1.32;
+    word-break: break-word;
+  }
+  .grp-oblig-line {
+    font-size: 10px;
+    color: #f8fafc;
+    margin-bottom: 3px;
+    line-height: 1.25;
+  }
+  .grp-oblig-fecha {
+    font-weight: 700;
+    color: #fde047;
+  }
+  .poster-tramite-item {
+    background: rgba(255, 255, 255, 0.08);
+    border-left: 3px solid #2dd4bf;
+    padding: 4px 7px;
+    border-radius: 2px;
+    margin-bottom: 5px;
+    font-size: 10px;
+    line-height: 1.25;
+  }
+  .poster-footer-brand {
+    text-align: right;
+    border-top: 1px solid rgba(255,255,255,0.22);
+    padding-top: 8px;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #ffffff;
+    line-height: 1.25;
+  }
+
+  .day-detail-box {
+    border: 1px solid #bcccdc;
+    background: #f8fafc;
+    border-radius: 4px;
+    padding: 8px 10px;
+    max-width: 960px;
+    width: 100%;
+  }
+  .day-detail-title { font-size: 11px; font-weight: bold; color: #102a43; margin-bottom: 4px; }
+  .day-detail-item {
+    background: #ffffff;
+    border: 1px solid #d9e2ec;
+    border-radius: 3px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+    margin-bottom: 4px;
+  }
+  .day-detail-clients { margin-top: 3px; padding-left: 16px; font-size: 10px; color: #334e68; }
+
+  /* Modales */
+  .modal-backdrop-clean {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(16, 42, 67, 0.35);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+  .modal-backdrop-clean.open { display: flex; }
+  .modal-card-clean {
+    width: 100%;
+    max-width: 390px;
+    background: #ffffff;
+    border: 1px solid #9fb3c8;
+    border-radius: 4px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
+    padding: 12px 14px;
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid #d9e2ec;
+    font-weight: bold;
+    font-size: 11.5px;
+    color: #102a43;
+  }
+  .modal-close { background: none; border: none; font-size: 16px; cursor: pointer; color: #486581; }
+  .f-row { margin-bottom: 8px; }
+  .f-row label { display: block; font-size: 10.5px; font-weight: bold; color: #243b53; margin-bottom: 2px; }
+  .f-row input, .f-row select {
+    width: 100%;
+    padding: 4px 6px;
+    font-size: 11px;
+    font-family: inherit;
+    border: 1px solid #9fb3c8;
+    border-radius: 3px;
+  }
+  .btn-save {
+    width: 100%;
+    padding: 6px;
+    border: none;
+    border-radius: 3px;
+    background: #1b365d;
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 11px;
+    cursor: pointer;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cal-shell">
+
+  <!-- BARRA LATERAL IZQUIERDA -->
+  <aside class="cal-side">
+    <div class="cal-side-top">
+      <span>Próximos Vencimientos</span>
+      <span>{{ pendientes_ordenados|length }}</span>
+    </div>
+
+    <div class="cal-filter-box">
+      <form method="get" id="form-filtro-cliente">
+        <input type="hidden" name="cliente" id="cliente-id-hidden" value="{{ cliente_id }}">
+        <div class="cal-search-row">
+          <input type="text"
+                 id="buscador-cliente"
+                 list="lista-clientes-activos"
+                 class="cal-search-input"
+                 placeholder="Buscar empresa activa..."
+                 autocomplete="off"
+                 value="{% for c in clientes %}{% if cliente_id == c.pk|stringformat:'s' %}{{ c }}{% endif %}{% endfor %}">
+          {% if cliente_id %}
+            <a href="{% url 'calendario:mensual_fecha' anio mes %}" class="btn-clear-filter" title="Quitar filtro">×</a>
+          {% endif %}
+        </div>
+        <datalist id="lista-clientes-activos">
+          {% for c in clientes %}
+            <option data-pk="{{ c.pk }}" value="{{ c }}"></option>
+          {% endfor %}
+        </datalist>
+        <div class="cal-filter-meta">
+          {% if cliente_id %}
+            Filtrado activo · {{ clientes|length }} clientes
+          {% else %}
+            {{ clientes|length }} clientes activos (escriba para buscar)
+          {% endif %}
+        </div>
+      </form>
+    </div>
+
+    <div class="cal-side-list">
+      {% if excepciones_mes %}
+        <div class="side-date-hdr">
+          <span>Ajuste solo en {{ nombre_mes }}</span>
+        </div>
+        {% for exc in excepciones_mes %}
+          <div class="exc-pill-bar">
+            <span><strong>{{ exc.get_obligacion_display }}</strong>: {{ exc.fecha_excepcion|date:"d" }} de {{ nombre_mes }}</span>
+            <a href="{% url 'calendario:eliminar_excepcion_mes' anio mes exc.pk %}" class="exc-x" title="Restaurar fecha estándar">&times;</a>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if grupos_proximos %}
+        {% for grp in grupos_proximos %}
+          <div class="side-date-hdr">
+            <span>{{ grp.fecha|date:"d" }} de {{ nombre_mes }}</span>
+          </div>
+          {% for item in grp.items %}
+            <div class="side-item-row">
+              <div class="side-item-main" title="{{ item.titulo }}">
+                <div class="side-item-title">{{ item.titulo }}</div>
+                {% if item.empresas_limpias %}
+                  <div class="side-item-sub">{{ item.empresas_limpias|join:", " }}</div>
+                {% elif item.subtitulo %}
+                  <div class="side-item-sub">{{ item.subtitulo }}</div>
+                {% endif %}
+              </div>
+              {% if item.codigo_obligacion %}
+                <button type="button"
+                        class="btn-edit-inline"
+                        onclick="abrirModalExcepcion('{{ item.codigo_obligacion }}', '{{ item.fecha|date:'Y-m-d' }}')">
+                  Editar
+                </button>
+              {% endif %}
+            </div>
+          {% endfor %}
+        {% endfor %}
+      {% else %}
+        <div style="font-size:10px; color:#64748b;">Sin vencimientos pendientes.</div>
+      {% endif %}
+    </div>
+  </aside>
+
+  <!-- PANEL PRINCIPAL -->
+  <section class="cal-panel">
+    <div class="cal-banner">
+      <div class="cal-nav">
+        <a class="cal-nav-btn" href="{% url 'calendario:mensual_fecha' mes_anterior_anio mes_anterior_mes %}?cliente={{ cliente_id }}">&lsaquo; Mes anterior</a>
+        <a class="cal-nav-btn" href="{% url 'calendario:mensual' %}?cliente={{ cliente_id }}">Hoy</a>
+        <a class="cal-nav-btn" href="{% url 'calendario:mensual_fecha' mes_siguiente_anio mes_siguiente_mes %}?cliente={{ cliente_id }}">Mes siguiente &rsaquo;</a>
+      </div>
+
+      <div class="cal-nav">
+        <button type="button" class="cal-nav-btn" onclick="abrirModal('modal-tramite')">+ Trámite</button>
+        <button type="button" class="cal-nav-btn" onclick="abrirModalExcepcion('CNS', '{{ anio }}-{{ mes|stringformat:'02d' }}-20')">Ajustar Fecha Mes</button>
+        <button type="button" class="cal-nav-btn" onclick="abrirModal('modal-feriado')">+ Feriado</button>
+        <button type="button" id="btn-exportar-afiche-jpg" class="cal-nav-btn btn-jpg-accion">Descargar JPG</button>
+      </div>
+    </div>
+
+    <div class="cal-body-scroll">
+      <!-- AFICHE MENSUAL COMPLETO -->
+      <div id="afiche-mensual-jpg" class="poster-mensual">
+        <div class="poster-left">
+          <div class="poster-content-layer">
+            <div>
+              <div class="poster-title-bar">
+                <div class="poster-logo-box">
+                  {% if config_empresa and config_empresa.logo %}
+                    <img src="{{ config_empresa.logo.url }}"
+                         alt="{{ config_empresa.nombre }}"
+                         class="poster-logo-img"
+                         onerror="this.style.display='none'; document.getElementById('logo-text-fallback').style.display='inline-flex';">
+                    <div id="logo-text-fallback" class="poster-brand-logo-fallback" style="display:none;" aria-hidden="true">
+                      {{ config_empresa.nombre|slice:":3"|upper }}
+                    </div>
+                  {% else %}
+                    <div class="poster-brand-logo-fallback" aria-hidden="true">
+                      {% if config_empresa and config_empresa.nombre %}{{ config_empresa.nombre|slice:":3"|upper }}{% else %}CCA{% endif %}
+                    </div>
+                  {% endif %}
+                </div>
+
+                <div class="poster-heading-group">
+                  <div class="poster-main-title">Calendario Tributario y Laboral</div>
+                  <div class="poster-sub-title">Control Mensual de Obligaciones · Clientes Activos y Recurrentes</div>
+                </div>
+              </div>
+
+              <div class="poster-month-name">{{ nombre_mes }} {{ anio }}</div>
+
+              <div class="poster-dow-row">
+                <div>Lunes</div>
+                <div>Martes</div>
+                <div>Miércoles</div>
+                <div>Jueves</div>
+                <div>Viernes</div>
+                <div>Sábado</div>
+                <div>Domingo</div>
+              </div>
+
+              <div class="poster-grid">
+                {% for semana in semanas %}
+                  {% for dia_info in semana %}
+                    <div class="poster-cell
+                      {% if not dia_info.es_mes_actual %}outside{% endif %}
+                      {% if dia_info.es_fin_semana %}weekend{% endif %}
+                      {% if dia_info.es_feriado %}holiday{% endif %}"
+                      data-fecha="{{ dia_info.fecha|date:'d' }} de {{ nombre_mes }}"
+                      onclick="seleccionarDiaPoster(this)">
+
+                      <div class="poster-day-top">
+                        <span class="poster-day-num">{{ dia_info.dia }}</span>
+                        {% for dig in dia_info.digitos_nit %}
+                          <span class="poster-nit-tag">NIT {{ dig }}</span>
+                        {% endfor %}
+                      </div>
+
+                      {% for ev in dia_info.eventos %}
+                        {% if ev.digito_nit is None %}
+                          <div class="poster-ev-chip
+                            {% if ev.estilo == 'ev-lcv' %}chip-lcv
+                            {% elif ev.estilo == 'ev-subsidios' %}chip-sub
+                            {% elif ev.estilo == 'ev-trabajo' %}chip-mt
+                            {% elif ev.estilo == 'ev-aguinaldo' %}chip-agu
+                            {% elif ev.es_tramite %}chip-tr
+                            {% else %}chip-fin{% endif %}
+                            {% if ev.completado %}completado{% endif %}">
+                            {{ ev.titulo|default:ev.badge }}
+                          </div>
+                        {% endif %}
+                      {% endfor %}
+
+                      <template class="day-detail-data">
+                        {% for ev in dia_info.eventos %}
+                          <div class="day-detail-item {% if ev.completado %}completado{% endif %}">
+                            <strong>{{ ev.titulo }}</strong>
+                            {% if ev.subtitulo %}<span> — {{ ev.subtitulo }}</span>{% endif %}
+                            {% if ev.empresas_limpias %}
+                              <ul class="day-detail-clients">
+                                {% for emp_nom in ev.empresas_limpias %}
+                                  <li>{{ emp_nom }}</li>
+                                {% endfor %}
+                              </ul>
+                            {% endif %}
+                          </div>
+                        {% empty %}
+                          <div class="day-detail-item">Sin vencimientos registrados para este día.</div>
+                        {% endfor %}
+                      </template>
+                    </div>
+                  {% endfor %}
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="poster-preventive-note">
+              <div class="poster-preventive-title">Política de Cumplimiento y Gestión Preventiva</div>
+              Se recomienda gestionar la documentación, planillas y trámites con anticipación a las fechas de vencimiento para asegurar el cumplimiento oportuno y prevenir multas, recargos o sanciones administrativas.
+            </div>
+          </div>
+
+          {% if config_empresa and config_empresa.logo_marca_agua %}
+            <img src="{{ config_empresa.logo_marca_agua.url }}"
+                 alt=""
+                 aria-hidden="true"
+                 class="poster-watermark-img"
+                 onerror="this.style.display='none'; document.getElementById('wm-text-fallback').style.display='flex';">
+            <div id="wm-text-fallback" class="poster-watermark-text" style="display:none;" aria-hidden="true">
+              <div class="poster-watermark-line">{{ config_empresa.nombre }}</div>
+              <div class="poster-watermark-line">{{ config_empresa.nombre }}</div>
+              <div class="poster-watermark-line">{{ config_empresa.nombre }}</div>
+            </div>
+          {% else %}
+            <div class="poster-watermark-text" aria-hidden="true">
+              <div class="poster-watermark-line">{% if config_empresa and config_empresa.nombre %}{{ config_empresa.nombre }}{% else %}Consultora Contable &amp; Auditoría{% endif %}</div>
+              <div class="poster-watermark-line">{% if config_empresa and config_empresa.nombre %}{{ config_empresa.nombre }}{% else %}Consultora Contable &amp; Auditoría{% endif %}</div>
+              <div class="poster-watermark-line">{% if config_empresa and config_empresa.nombre %}{{ config_empresa.nombre }}{% else %}Consultora Contable &amp; Auditoría{% endif %}</div>
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="poster-right">
+          <div>
+            <div class="poster-key-list">
+              <span class="poster-key-badge" style="background:#1d4ed8; color:#ffffff;">NIT + 13 (Dígito en día)</span>
+              <span class="poster-key-badge" style="background:#84cc16; color:#0f172a;">LCV · Día 9</span>
+              <span class="poster-key-badge" style="background:#06b6d4; color:#ffffff;">Subsidios · Día 9</span>
+              <span class="poster-key-badge" style="background:#e11d48; color:#ffffff;">Min. Trabajo · Día 15</span>
+              {% if mes == 12 %}
+                <span class="poster-key-badge" style="background:#9333ea; color:#ffffff;">Aguinaldo · 20 de Diciembre</span>
+              {% endif %}
+              <span class="poster-key-badge" style="background:#f59e0b; color:#0f172a;">Gestora / CNS / Banc.</span>
+              {% if tramites_detalle %}
+                {% for tr in tramites_detalle %}
+                  <span class="poster-key-badge" style="background:#0d9488; color:#ffffff;">{{ tr.descripcion }}</span>
+                {% endfor %}
+              {% endif %}
+            </div>
+
+            {% if tramites_detalle %}
+              <div class="poster-sec-title">Trámites</div>
+              <div style="margin-bottom: 8px;">
+                {% for tr in tramites_detalle %}
+                  <div class="poster-tramite-item {% if tr.completado %}completado{% endif %}">
+                    <div><strong>{{ tr.descripcion }}</strong> · {{ tr.fecha|date:"d" }} de {{ nombre_mes }}</div>
+                    <div>{{ tr.empresa }}</div>
+                    <div style="color:#fde047; font-size:9.5px;">Institución: {{ tr.institucion }}</div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+
+            {% if impuestos_agrupados %}
+              <div class="poster-sec-title">Impuestos</div>
+              {% for imp in impuestos_agrupados %}
+                <div class="grp-imp-row">
+                  <div class="grp-imp-fecha">{{ imp.fecha|date:"d" }} de {{ nombre_mes }} ({{ imp.empresas|length }})</div>
+                  <div class="grp-emp-compact">{{ imp.empresas|join:" · " }}</div>
+                </div>
+              {% endfor %}
+            {% endif %}
+
+            {% if otras_obligaciones_agrupadas %}
+              <div class="poster-sec-title">Obligaciones Laborales y Aportes</div>
+              {% for ob in otras_obligaciones_agrupadas %}
+                <div class="grp-oblig-line">
+                  <span class="grp-oblig-fecha">{{ ob.fecha|date:"d" }} de {{ nombre_mes }}:</span>
+                  <span>{{ ob.titulo }}</span>
+                </div>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <div class="poster-footer-brand">
+            {% if config_empresa and config_empresa.nombre %}{{ config_empresa.nombre }}{% else %}CONSULTORA CONTABLE &amp; AUDITORÍA{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div id="detalle-dia-panel" class="day-detail-box" style="display:none;">
+        <div class="day-detail-title">Detalle del día <span id="detalle-dia-fecha"></span></div>
+        <div id="detalle-dia-contenido"></div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- MODAL: NUEVO TRÁMITE -->
+<div id="modal-tramite" class="modal-backdrop-clean" onclick="cerrarFondo(event, 'modal-tramite')">
+  <div class="modal-card-clean">
+    <div class="modal-head">
+      <span>Nuevo Trámite</span>
+      <button type="button" class="modal-close" onclick="cerrarModal('modal-tramite')">&times;</button>
+    </div>
+    <form method="post" action="{% url 'calendario:agregar_tramite' anio mes %}">
+      {% csrf_token %}
+      <div class="f-row"><label>Nombre del trámite (ej. Finiquito, Matrícula, etc.)</label>{{ form_tramite.descripcion }}</div>
+      <div class="f-row"><label>Institución</label>{{ form_tramite.institucion }}</div>
+      <div class="f-row"><label>Empresa / Cliente</label>{{ form_tramite.cliente }}</div>
+      <div class="f-row"><label>Fecha</label>{{ form_tramite.fecha_objetivo }}</div>
+      <button type="submit" class="btn-save">Guardar Trámite</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: AJUSTAR FECHA SOLO PARA ESTE MES -->
+<div id="modal-excepcion" class="modal-backdrop-clean" onclick="cerrarFondo(event, 'modal-excepcion')">
+  <div class="modal-card-clean">
+    <div class="modal-head">
+      <span>Ajustar Fecha Solo en {{ nombre_mes }} {{ anio }}</span>
+      <button type="button" class="modal-close" onclick="cerrarModal('modal-excepcion')">&times;</button>
+    </div>
+    <form method="post" action="{% url 'calendario:guardar_excepcion_mes' anio mes %}">
+      {% csrf_token %}
+      <div class="f-row"><label>Obligación</label>{{ form_excepcion.obligacion }}</div>
+      <div class="f-row"><label>Fecha especial solo para {{ nombre_mes }}</label>{{ form_excepcion.fecha_excepcion }}</div>
+      <div class="f-row"><label>Motivo (opcional)</label>{{ form_excepcion.motivo }}</div>
+      <button type="submit" class="btn-save">Guardar Ajuste para {{ nombre_mes }}</button>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL: FERIADO -->
+<div id="modal-feriado" class="modal-backdrop-clean" onclick="cerrarFondo(event, 'modal-feriado')">
+  <div class="modal-card-clean">
+    <div class="modal-head">
+      <span>Registrar Feriado</span>
+      <button type="button" class="modal-close" onclick="cerrarModal('modal-feriado')">&times;</button>
+    </div>
+    <form method="post" action="{% url 'calendario:agregar_feriado' anio mes %}">
+      {% csrf_token %}
+      <div class="f-row"><label>Fecha</label>{{ form_feriado.fecha }}</div>
+      <div class="f-row"><label>Nombre</label>{{ form_feriado.nombre }}</div>
+      <div class="f-row"><label>Ámbito</label>{{ form_feriado.ambito }}</div>
+      <button type="submit" class="btn-save">Guardar Feriado</button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+  (function () {
+    const inputBuscador = document.getElementById("buscador-cliente");
+    const hiddenId = document.getElementById("cliente-id-hidden");
+    const formFiltro = document.getElementById("form-filtro-cliente");
+    const opciones = Array.from(document.querySelectorAll("#lista-clientes-activos option"));
+
+    function aplicarFiltroSiCoincide() {
+      if (!inputBuscador || !hiddenId || !formFiltro) return;
+      const val = inputBuscador.value.trim().toLowerCase();
+      if (!val) {
+        hiddenId.value = "";
+        return;
+      }
+      const match = opciones.find(opt => (opt.value || "").trim().toLowerCase() === val);
+      if (match) {
+        const pk = match.getAttribute("data-pk") || "";
+        if (hiddenId.value !== pk) {
+          hiddenId.value = pk;
+          formFiltro.submit();
+        }
+      }
+    }
+
+    if (inputBuscador) {
+      inputBuscador.addEventListener("change", aplicarFiltroSiCoincide);
+      inputBuscador.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          const val = inputBuscador.value.trim().toLowerCase();
+          if (!val) {
+            hiddenId.value = "";
+            formFiltro.submit();
+            return;
+          }
+          const exact = opciones.find(opt => (opt.value || "").trim().toLowerCase() === val);
+          const partial = exact || opciones.find(opt => (opt.value || "").toLowerCase().includes(val));
+          if (partial) {
+            inputBuscador.value = partial.value;
+            hiddenId.value = partial.getAttribute("data-pk") || "";
+            formFiltro.submit();
+          }
+        }
+      });
+    }
+  })();
+
+  function seleccionarDiaPoster(celda) {
+    document.querySelectorAll(".poster-cell.selected").forEach(el => el.classList.remove("selected"));
+    celda.classList.add("selected");
+
+    const tpl = celda.querySelector("template.day-detail-data");
+    const panel = document.getElementById("detalle-dia-panel");
+    const fechaSpan = document.getElementById("detalle-dia-fecha");
+    const cont = document.getElementById("detalle-dia-contenido");
+
+    if (tpl && panel && fechaSpan && cont) {
+      fechaSpan.textContent = celda.getAttribute("data-fecha") || "";
+      cont.innerHTML = tpl.innerHTML;
+      panel.style.display = "block";
+    }
+  }
+
+  function abrirModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add("open");
+  }
+  function cerrarModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("open");
+  }
+  function cerrarFondo(e, id) {
+    if (e.target && e.target.id === id) cerrarModal(id);
+  }
+
+  function abrirModalExcepcion(codigoObligacion, fechaIso) {
+    const selectObl = document.querySelector("#modal-excepcion select[name='obligacion']");
+    const inputFecha = document.querySelector("#modal-excepcion input[name='fecha_excepcion']");
+    if (selectObl && codigoObligacion) selectObl.value = codigoObligacion;
+    if (inputFecha && fechaIso) inputFecha.value = fechaIso;
+    abrirModal("modal-excepcion");
+  }
+
+  document.querySelectorAll('.ribbon-btn').forEach(function (btn) {
+    const href = btn.getAttribute('href') || '';
+    if (href.endsWith('#form-tramite') || href.endsWith('#form-manual')) {
+      btn.addEventListener('click', function (ev) { ev.preventDefault(); abrirModal('modal-tramite'); });
+    } else if (href.endsWith('#form-feriado')) {
+      btn.addEventListener('click', function (ev) { ev.preventDefault(); abrirModal('modal-feriado'); });
+    }
+  });
+
+  function exportarAficheMensualJPG() {
+    const objetivo = document.getElementById("afiche-mensual-jpg");
+    if (!objetivo || typeof html2canvas === "undefined") return;
+
+    const anchoTotal = objetivo.scrollWidth;
+    const altoTotal = objetivo.scrollHeight;
+
+    html2canvas(objetivo, {
+      scale: 2,
+      width: anchoTotal,
+      height: altoTotal,
+      windowWidth: anchoTotal,
+      windowHeight: altoTotal,
+      scrollX: 0,
+      scrollY: 0,
+      backgroundColor: "#1b365d",
+      useCORS: true
+    }).then(function (canvas) {
+      const enlace = document.createElement("a");
+      enlace.download = "calendario-mensual-{{ anio }}-{{ mes|stringformat:'02d' }}.jpg";
+      enlace.href = canvas.toDataURL("image/jpeg", 0.94);
+      enlace.click();
+    });
+  }
+
+  const btnExportar = document.getElementById("btn-exportar-afiche-jpg");
+  if (btnExportar) btnExportar.addEventListener("click", exportarAficheMensualJPG);
+
+  const btnRibbonJpg = document.getElementById("btn-descargar-jpg");
+  if (btnRibbonJpg) btnRibbonJpg.addEventListener("click", exportarAficheMensualJPG);
+</script>
+{% endblock %}

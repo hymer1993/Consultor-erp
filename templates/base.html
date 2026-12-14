@@ -63,6 +63,8 @@
             border-radius: 3px; 
             transition: background 0.1s, border 0.1s;
             cursor: pointer;
+            background: transparent;
+            font-family: inherit;
         }
         
         .ribbon-btn:hover { 
@@ -96,7 +98,12 @@
         }
 
         /* --- ÁREA DE CONTENIDO --- */
-        .main-content { padding: 5px; flex-grow: 1; overflow: hidden; display: flex; flex-direction: column; }
+        .main-content { padding: 5px; flex-grow: 1; overflow: auto; display: flex; flex-direction: column; }
+
+        @media print {
+            .top-header, .main-nav, .ribbon-container { display: none !important; }
+            body { overflow: visible; height: auto; }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
@@ -104,7 +111,7 @@
 
     <!-- CABECERA -->
     <header class="top-header">
-        <div>CONSULTORA CONTABLE & AUDITORÍA</div>
+        <div>CONSULTORA CONTABLE &amp; AUDITORÍA</div>
         <div style="display: flex; align-items: center; gap: 10px; text-transform: none;">
             {% if user.is_superuser %}
                 <a href="{% url 'lista_usuarios' %}" style="color: #0056b3; text-decoration: none; font-weight: bold; font-size: 11px;">⚙️ Gestionar Usuarios</a>
@@ -122,6 +129,7 @@
         <ul>
             <li class="{% if request.path == '/inicio/' %}active{% endif %}"><a href="/inicio/">Inicio</a></li>
             <li class="{% if '/clientes/' in request.path %}active{% endif %}"><a href="/clientes/">Clientes</a></li>
+            <li class="{% if '/calendario/' in request.path %}active{% endif %}"><a href="{% url 'calendario:mensual' %}">Calendario</a></li>
             <li class="{% if '/herramientas/' in request.path %}active{% endif %}"><a href="/herramientas/">Mis Herramientas</a></li>
             <li class="{% if '/caja-chica/' in request.path %}active{% endif %}"><a href="/caja-chica/">Caja Chica</a></li>
             <li class="{% if '/correspondencia/' in request.path %}active{% endif %}"><a href="/correspondencia/">Correspondencia</a></li>
@@ -147,6 +155,41 @@
                 </a>
             </div>
             <div class="ribbon-title">Registro</div>
+        </div>
+        {% endif %}
+
+        <!-- BOTONES DE CALENDARIO -->
+        {% if '/calendario/' in request.path %}
+        <div class="ribbon-group">
+            <div class="ribbon-buttons">
+                <a href="{% url 'calendario:mensual' %}" class="ribbon-btn">
+                    <span class="ribbon-icon">📅</span>
+                    <span class="ribbon-text">Mes<br>Actual</span>
+                </a>
+                <button type="button" id="btn-descargar-jpg" class="ribbon-btn">
+                    <span class="ribbon-icon">🖼️</span>
+                    <span class="ribbon-text">Descargar<br>JPG</span>
+                </button>
+            </div>
+            <div class="ribbon-title">Calendario</div>
+        </div>
+
+        <div class="ribbon-group">
+            <div class="ribbon-buttons">
+                <a href="#form-manual" class="ribbon-btn">
+                    <span class="ribbon-icon">📌</span>
+                    <span class="ribbon-text">Nuevo<br>Finiquito</span>
+                </a>
+                <a href="#form-tramite" class="ribbon-btn">
+                    <span class="ribbon-icon">✅</span>
+                    <span class="ribbon-text">Trámite<br>Pendiente</span>
+                </a>
+                <a href="#form-feriado" class="ribbon-btn">
+                    <span class="ribbon-icon">🚩</span>
+                    <span class="ribbon-text">Registrar<br>Feriado</span>
+                </a>
+            </div>
+            <div class="ribbon-title">Control y Trámites</div>
         </div>
         {% endif %}
 
@@ -284,5 +327,6 @@
         <input type="file" name="archivo_excel" id="global-excel-input" accept=".xlsx, .xls" onchange="document.getElementById('global-import-form').submit();">
     </form>
 
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

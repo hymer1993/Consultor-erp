@@ -23,6 +23,7 @@ urlpatterns = [
     path('herramientas/', include('boletas.urls')),
     path('caja-chica/', include('caja_chica.urls')),
     path('correspondencia/', include('correspondencia.urls')), 
+    path('calendario/', include('calendario.urls')),
 ]
 
 if settings.DEBUG:

@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     'inicio',
     'caja_chica',
     'correspondencia',
+    'calendario',
 ]
 
 # --------------------------------------------------
