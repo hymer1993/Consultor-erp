@@ -21,32 +21,54 @@
     .search-input { flex-grow: 1; padding: 3px; border: 1px solid #a0b0c0; font-size: 11px; }
     .search-select { width: 80px; padding: 3px; border: 1px solid #a0b0c0; font-size: 11px; }
 
-    .toolbar { 
-        background: #f0f0f0; 
-        padding: 4px 5px; 
-        border-bottom: 1px solid #a0b0c0; 
-        display: flex; 
-        gap: 1px; 
-        align-items: center; 
-        flex-wrap: nowrap; 
-        overflow-x: auto; 
+    /* Toolbar corregida: sin scroll horizontal que corte iconos */
+    .left-panel .toolbar { 
+        background: #f1f5f9 !important; 
+        padding: 4px 6px !important; 
+        border-bottom: 1px solid #a0b0c0 !important; 
+        display: flex !important; 
+        flex-wrap: wrap !important; 
+        gap: 4px !important; 
+        align-items: center !important; 
+        overflow-x: hidden !important; 
+        overflow-y: visible !important;
+        height: auto !important;
+        min-height: 36px !important;
+        max-height: none !important;
+        box-sizing: border-box !important;
     }
-    .toolbar-btn { 
+    .left-panel .toolbar .toolbar-btn { 
+        flex: 0 0 auto !important;
+        width: 26px !important;
+        height: 26px !important;
         background: transparent; 
         border: 1px solid transparent; 
-        padding: 3px 4px; 
+        padding: 0 !important; 
+        margin: 0 !important;
         cursor: pointer; 
-        font-size: 13px; 
+        font-size: 13px !important; 
         text-decoration: none; 
         color: #000; 
-        display: inline-flex; 
-        align-items: center; 
-        justify-content: center; 
-        line-height: 1; 
-        border-radius: 3px;
+        display: inline-flex !important; 
+        align-items: center !important; 
+        justify-content: center !important; 
+        line-height: 1 !important; 
+        border-radius: 3px !important;
+        box-sizing: border-box !important;
     }
-    .toolbar-btn:hover:not(:disabled) { border: 1px solid #a0b0c0; background: #fff; }
-    .toolbar-btn:disabled { opacity: 0.3; cursor: not-allowed; border: 1px solid transparent; background: transparent; }
+    .left-panel .toolbar .toolbar-btn:hover:not(:disabled):not(.is-disabled) { 
+        border: 1px solid #94a3b8; 
+        background: #fff; 
+    }
+    .left-panel .toolbar .toolbar-btn:disabled,
+    .left-panel .toolbar .toolbar-btn.is-disabled { 
+        opacity: 0.35; 
+        filter: grayscale(100%);
+        cursor: not-allowed; 
+        pointer-events: none;
+        border: 1px solid transparent; 
+        background: transparent; 
+    }
     .toolbar-btn-danger { color: #dc2626; }
     .toolbar-btn-success { color: #10b981; }
 
@@ -179,6 +201,7 @@
         border-radius: 4px;
         font-size: 12px;
         outline: none;
+        box-sizing: border-box;
     }
     .modal-input:focus { border-color: #2563eb; }
     .modal-actions {
@@ -217,24 +240,34 @@
             {% if accion == 'solicitud' or accion == 'nueva_solicitud' or accion == 'editar_solicitud' %}
                 <a href="?accion=nueva_solicitud" class="toolbar-btn" title="Nueva Solicitud">➕</a>
                 <a href="{% if solicitud_editar %}?accion=editar_solicitud&id_sol={{ solicitud_editar.id }}{% else %}#{% endif %}" 
-                   class="toolbar-btn" title="Editar Solicitud" 
-                   {% if not solicitud_editar or accion == 'editar_solicitud' or accion == 'nueva_solicitud' or solicitud_editar.estado == 'rendida' %}disabled{% endif %}>✏️</a>
+                   class="toolbar-btn {% if not solicitud_editar or accion == 'editar_solicitud' or accion == 'nueva_solicitud' or solicitud_editar.estado == 'rendida' %}is-disabled{% endif %}" 
+                   title="Editar Solicitud">✏️</a>
                 <button type="submit" form="form-solicitud" class="toolbar-btn" title="Guardar" 
                         {% if accion != 'editar_solicitud' and accion != 'nueva_solicitud' %}disabled{% endif %}>💾</button>
-                <a href="/caja-chica/?accion=solicitud" class="toolbar-btn" title="Cancelar" 
-                   {% if accion != 'editar_solicitud' and accion != 'nueva_solicitud' %}style="opacity:0.3; pointer-events:none;"{% endif %}>❌</a>
+                <a href="/caja-chica/?accion=solicitud" 
+                   class="toolbar-btn {% if accion != 'editar_solicitud' and accion != 'nueva_solicitud' %}is-disabled{% endif %}" 
+                   title="Cancelar">❌</a>
                 <button type="submit" form="form-cerrar-solicitud" class="toolbar-btn toolbar-btn-success" title="Cerrar Solicitud (Dinero Recibido)" 
                         {% if not solicitud_editar or solicitud_editar.estado == 'rendida' or accion == 'editar_solicitud' or accion == 'nueva_solicitud' %}disabled{% endif %} 
                         onclick="return confirm('¿Cerrar esta solicitud? Esto indica que el dinero ya fue entregado.');">✅</button>
-                
-                <a href="{% if solicitud_editar %}{% url 'imprimir_solicitud_pdf' solicitud_editar.id %}{% else %}#{% endif %}" target="_blank" class="toolbar-btn" title="Imprimir Solicitud de Fondos" {% if not solicitud_editar %}style="opacity: 0.3; pointer-events: none;"{% endif %}>🖨️</a>
+                <a href="{% if solicitud_editar %}{% url 'imprimir_solicitud_pdf' solicitud_editar.id %}{% else %}#{% endif %}" 
+                   target="_blank" 
+                   class="toolbar-btn {% if not solicitud_editar %}is-disabled{% endif %}" 
+                   title="Imprimir Solicitud de Fondos">🖨️</a>
 
             {% else %}
                 <a href="?accion=nuevo" class="toolbar-btn" title="Nuevo Recibo">➕</a>
-                <a href="{% if recibo_editar %}?id={{ recibo_editar.id }}&accion=editar{% else %}#{% endif %}" class="toolbar-btn" title="Editar" {% if not recibo_editar or recibo_editar.estado == 'anulado' or accion == 'editar' or accion == 'nuevo' %}disabled{% endif %}>✏️</a>
-                <button type="submit" form="form-recibo" class="toolbar-btn" title="Guardar" {% if accion != 'editar' and accion != 'nuevo' %}disabled{% endif %}>💾</button>
-                <a href="{% if recibo_editar %}?id={{ recibo_editar.id }}{% else %}/caja-chica/{% endif %}" class="toolbar-btn" title="Cancelar" {% if accion != 'editar' and accion != 'nuevo' %}style="opacity:0.3; pointer-events:none;"{% endif %}>❌</a>
-                <button type="submit" form="form-anular" class="toolbar-btn toolbar-btn-danger" title="Anular" {% if not recibo_editar or recibo_editar.estado == 'anulado' or accion == 'editar' or accion == 'nuevo' %}disabled{% endif %} onclick="return confirm('¿Anular este recibo?');">🚫</button>
+                <a href="{% if recibo_editar %}?id={{ recibo_editar.id }}&accion=editar{% else %}#{% endif %}" 
+                   class="toolbar-btn {% if not recibo_editar or recibo_editar.estado == 'anulado' or accion == 'editar' or accion == 'nuevo' %}is-disabled{% endif %}" 
+                   title="Editar">✏️</a>
+                <button type="submit" form="form-recibo" class="toolbar-btn" title="Guardar" 
+                        {% if accion != 'editar' and accion != 'nuevo' %}disabled{% endif %}>💾</button>
+                <a href="{% if recibo_editar %}?id={{ recibo_editar.id }}{% else %}/caja-chica/{% endif %}" 
+                   class="toolbar-btn {% if accion != 'editar' and accion != 'nuevo' %}is-disabled{% endif %}" 
+                   title="Cancelar">❌</a>
+                <button type="submit" form="form-anular" class="toolbar-btn toolbar-btn-danger" title="Anular" 
+                        {% if not recibo_editar or recibo_editar.estado == 'anulado' or accion == 'editar' or accion == 'nuevo' %}disabled{% endif %} 
+                        onclick="return confirm('¿Anular este recibo?');">🚫</button>
                 
                 {% if recibo_editar and recibo_editar.estado == 'anulado' %}
                     <a href="{% url 'desanular_recibo' recibo_editar.id %}" class="toolbar-btn toolbar-btn-success" title="Reactivar Recibo Anulado" onclick="return confirm('¿Estás seguro de reactivar este recibo?');">♻️</a>
@@ -243,16 +276,14 @@
                 {% endif %}
                 
                 <a href="{% if recibo_editar %}{% url 'imprimir_recibo_pdf' recibo_editar.id 'orig_copia' %}{% else %}#{% endif %}" 
-                   target="_blank" class="toolbar-btn" title="Imprimir Original y Copia en 1 Hoja"
-                   {% if not recibo_editar or accion == 'nuevo' %}style="opacity:0.3; pointer-events:none;"{% endif %}>
-                    📄
-                </a>
+                   target="_blank" 
+                   class="toolbar-btn {% if not recibo_editar or accion == 'nuevo' %}is-disabled{% endif %}" 
+                   title="Imprimir Original y Copia en 1 Hoja">📄</a>
                 
                 <a href="{% if recibo_editar %}{% url 'imprimir_recibo_pdf' recibo_editar.id 'lote' %}{% else %}#{% endif %}" 
-                   target="_blank" class="toolbar-btn" title="Imprimir 2 Correlativos en 1 Hoja"
-                   {% if not recibo_editar or accion == 'nuevo' %}style="opacity:0.3; pointer-events:none;"{% endif %}>
-                    🖨️
-                </a>
+                   target="_blank" 
+                   class="toolbar-btn {% if not recibo_editar or accion == 'nuevo' %}is-disabled{% endif %}" 
+                   title="Imprimir 2 Correlativos en 1 Hoja">🖨️</a>
 
                 <a href="#" class="toolbar-btn" title="Imprimir Rango de Recibos" onclick="mostrarModalRango(event)">📑</a>
             {% endif %}

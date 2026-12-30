@@ -5,7 +5,7 @@
     <title>Imprimir Rendición Completa</title>
     <style>
         /* =========================================
-           ESTILOS GENERALES Y TAMAÑO CARTA
+           TAMAÑO CARTA FIJO (8.5in x 11in / 21.59cm x 27.94cm)
            ========================================= */
         @page {
             size: letter portrait;
@@ -16,16 +16,18 @@
             margin: 0 !important;
             padding: 0 !important;
             width: 100%;
-            height: 100%;
             font-family: 'Segoe UI', Arial, sans-serif;
             background: #cbd5e1;
             color: #000;
             -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
 
         .sheet {
             width: 21.59cm;
             height: 27.94cm;
+            min-height: 27.94cm;
+            max-height: 27.94cm;
             background: #ffffff;
             margin: 0 auto 20px auto;
             padding: 0;
@@ -35,91 +37,82 @@
             position: relative;
             box-shadow: 0 10px 25px rgba(0,0,0,0.3);
             page-break-after: always;
+            break-after: page;
+            overflow: hidden;
         }
 
         .full-page {
-            padding: 1.5cm;
+            padding: 1.05cm 1.3cm;
             height: 100%;
             box-sizing: border-box;
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
-        /* =========================================
-           ENCABEZADO SOLO PARA RENDICIÓN
-           ========================================= */
-        .header-doc-rend { 
-            display: flex; 
-            justify-content: flex-start; 
-            align-items: center; 
-            margin-bottom: 15px; 
-            border-bottom: 2px solid #1f4e79; 
-            padding-bottom: 10px; 
+        .header-doc-rend {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            border-bottom: 2px solid #1f4e79;
+            padding-bottom: 5px;
+            flex-shrink: 0;
         }
-        .header-doc-rend .logo-area { 
-            flex: 0 0 auto; 
-            display: flex; 
-            align-items: center; 
-            justify-content: flex-start; 
-            text-align: left; 
-        }
-        .header-doc-rend .logo-area img { 
-            height: 65px; 
-            width: auto; 
-            max-width: 300px; 
-            object-fit: contain; 
-        }
-        .header-doc-rend .logo-area h2 {
-            margin: 0;
-            font-size: 15px;
+        .header-doc-rend .logo-area img { height: 48px; width: auto; max-width: 300px; object-fit: contain; }
+        .header-doc-rend .logo-area h2 { margin: 0; font-size: 14px; font-weight: 800; color: #1f4e79; }
+        .page-badge { font-size: 10px; font-weight: 700; color: #475569; }
+
+        .barra-titulo {
+            background-color: #fef08a;
+            border: 1px solid #000;
+            text-align: center;
+            padding: 4px;
             font-weight: 800;
+            font-size: 12.5px;
             color: #1f4e79;
+            text-transform: uppercase;
+            margin: 0 0 6px 0;
+            letter-spacing: 0.8px;
+            flex-shrink: 0;
         }
 
-        /* BARRA AMARILLA DEL TÍTULO (RENDICIÓN) */
-        .barra-titulo { 
-            background-color: #fef08a; 
-            border: 1px solid #000; 
-            text-align: center; 
-            padding: 6px; 
-            font-weight: 800; 
-            font-size: 14px; 
-            color: #1f4e79;
-            text-transform: uppercase; 
-            margin: 0 0 10px 0;
-            letter-spacing: 1px;
-        }
-
-        /* =========================================
-           TABLAS RENDICIÓN
-           ========================================= */
-        .tabla-datos { width: 100%; border-collapse: collapse; font-size: 11px; margin: 0 0 10px 0; }
-        .tabla-datos td { border: 1px solid #000; padding: 3px 6px; line-height: 1.1; }
+        .tabla-datos { width: 100%; border-collapse: collapse; font-size: 9.5px; margin: 0 0 6px 0; flex-shrink: 0; }
+        .tabla-datos td { border: 1px solid #000; padding: 2px 5px; line-height: 1.15; }
         .tabla-datos .label { font-weight: 700; color: #1e3a8a; background: #f8fafc; width: 30%; text-align: right; }
         .tabla-datos .value { font-weight: bold; color: #000; width: 70%; text-align: center; }
 
-        .tabla-detalle { width: 100%; border-collapse: collapse; font-size: 11px; margin: 0 0 10px 0; }
-        .tabla-detalle th { background: #fef08a; border: 1px solid #000; padding: 3px 4px; font-weight: 700; font-size: 10px; text-align: center; color: #000; line-height: 1.1; }
-        .tabla-detalle td { border: 1px solid #000; padding: 3px 6px; line-height: 1.1; }
+        .tabla-detalle { width: 100%; border-collapse: collapse; font-size: 9px; margin: 0 0 6px 0; }
+        .tabla-detalle thead { display: table-header-group; }
+        .tabla-detalle th { background: #fef08a; border: 1px solid #000; padding: 3px 4px; font-weight: 700; font-size: 8.5px; text-align: center; color: #000; }
+        .tabla-detalle td { border: 1px solid #000; padding: 3.5px 5px; line-height: 1.25; }
         .tabla-detalle td.center { text-align: center; }
-        .tabla-detalle td.right { text-align: right; }
+        .tabla-detalle td.right { text-align: right; white-space: nowrap; }
 
-        .totales-container { display: flex; justify-content: flex-end; width: 100%; margin-top: 0; }
-        .tabla-totales { width: 55%; border-collapse: collapse; font-size: 11px; font-weight: bold; }
-        .tabla-totales td { border: 1px solid #000; padding: 3px 6px; line-height: 1.1; }
+        /* Cierre pegado a los totales (sube o baja según las filas) */
+        .cierre-rendicion {
+            margin-top: 8px;
+            flex-shrink: 0;
+        }
+        .totales-container { display: flex; justify-content: flex-end; width: 100%; }
+        .tabla-totales { width: 52%; border-collapse: collapse; font-size: 9.5px; font-weight: bold; }
+        .tabla-totales td { border: 1px solid #000; padding: 2.5px 6px; line-height: 1.15; }
         .tabla-totales .label-total { background: #fef08a; text-align: right; color: #000; }
-        .tabla-totales .monto-total { text-align: right; background: #fff; }
+        .tabla-totales .monto-total { text-align: right; background: #fff; white-space: nowrap; }
         .tabla-totales .bg-gris { background: #e2e8f0; color: #000; }
 
-        .firmas-doc-rend { display: flex; justify-content: space-around; margin-top: 120px; page-break-inside: avoid; }
+        .firmas-doc-rend {
+            display: flex;
+            justify-content: space-around;
+            gap: 40px;
+            margin-top: 90px;
+        }
         .firma-block-rend { width: 45%; text-align: center; }
-        .firma-linea-rend { border-top: 1px solid #000; width: 180px; margin: 0 auto 5px auto; }
-        .firma-texto-rend { font-weight: 700; font-size: 11px; color: #1f4e79; }
-        .firma-nombre-rend { font-size: 10px; color: #333; margin-top: 2px; font-weight: bold; }
+        .firma-linea-rend { border-top: 1px solid #000; width: 180px; margin: 0 auto 4px auto; }
+        .firma-texto-rend { font-weight: 700; font-size: 9.5px; color: #1f4e79; }
+        .firma-nombre-rend { font-size: 9px; color: #333; margin-top: 2px; font-weight: bold; }
 
-        /* =========================================
-           ESTILOS EXACTOS DEL RECIBO (MITAD DE HOJA)
-           ========================================= */
+        /* RECIBOS */
         .receipt-half {
             height: 50%;
             padding: 10px 20px 0 20px;
@@ -129,223 +122,160 @@
             position: relative;
             overflow: hidden;
         }
-        
         .receipt-half:first-child { border-bottom: 1px dashed #666; }
-
-        .receipt-half .header-doc { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            margin-bottom: 8px; 
-            border-bottom: 2px solid #1f4e79; 
-            padding-bottom: 8px; 
-            position: relative;
-        }
-        
-        .receipt-half .logo-area { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-start; }
-        .receipt-half .logo-area img { 
-            height: 75px; 
-            width: auto; 
-            max-width: 350px; 
-            object-fit: contain; 
-        }
-        .receipt-half .logo-area h2 { margin: 0; font-size: 14px; font-weight: 800; color: #1f4e79; line-height: 1.1; }
-        
-        /* CENTRADO EXACTO RESPECTO A TODA LA HOJA */
-        .receipt-half .titulo-area { 
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center; 
-            white-space: nowrap;
-        }
+        .receipt-half .header-doc { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-bottom: 2px solid #1f4e79; padding-bottom: 8px; position: relative; }
+        .receipt-half .logo-area img { height: 75px; width: auto; max-width: 350px; object-fit: contain; }
+        .receipt-half .titulo-area { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
         .receipt-half .titulo-area h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: 1px; }
         .receipt-half .titulo-area h3 { margin: 2px 0 0 0; font-size: 14px; color: #dc2626; font-weight: bold; }
         .receipt-half .titulo-area .etiqueta { margin-top: 4px; font-size: 10px; color: #fff; background: #dc2626; padding: 2px 8px; border-radius: 3px; font-weight: bold; display: inline-block; }
-
-        .receipt-half .monto-box { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+        .receipt-half .monto-box { display: flex; flex-direction: column; align-items: flex-end; }
         .receipt-half .monto-box label { font-size: 10px; font-weight: bold; color: #475569; margin-bottom: 1px; }
         .receipt-half .monto-input-top { font-size: 18px; font-weight: 800; color: #000; border: 2px solid #facc15; background: #fef9c3; padding: 3px 10px; width: 110px; text-align: right; }
-
-        .receipt-half .tabla-fecha { display: flex; gap: 15px; margin-bottom: 12px; align-items: flex-end; justify-content: flex-start; width: 100%; }
+        .receipt-half .tabla-fecha { display: flex; gap: 15px; margin-bottom: 12px; align-items: flex-end; width: 100%; }
         .receipt-half .fecha-col { display: flex; flex-direction: column; align-items: center; }
         .receipt-half .fecha-col label { font-weight: 700; font-size: 11px; color: #1e3a8a; margin-bottom: 2px; }
         .receipt-half .fecha-col input { text-align: center; border: 1px solid #94a3b8; background: #fef9c3; padding: 3px; font-weight: bold; font-size: 12px; width: 50px; }
         .receipt-half .fecha-col input[name="lugar"] { width: 130px; }
-
         .receipt-half .receipt-body { flex-grow: 1; }
         .receipt-half .fila-doc { display: flex; align-items: flex-start; margin-bottom: 10px; width: 100%; }
-        .receipt-half .fila-doc label { font-weight: 700; font-size: 11px; color: #1e3a8a; width: 95px; flex-shrink: 0; padding-top: 3px; white-space: nowrap; }
-        
-        .receipt-half .texto-dinamico { flex: 1; border-bottom: 1px dotted #333; font-size: 12px; font-weight: bold; padding: 2px 5px; line-height: 1.3; word-wrap: break-word; white-space: normal; min-height: 22px; box-sizing: border-box; }
-
+        .receipt-half .fila-doc label { font-weight: 700; font-size: 11px; color: #1e3a8a; width: 95px; flex-shrink: 0; padding-top: 3px; }
+        .receipt-half .texto-dinamico { flex: 1; border-bottom: 1px dotted #333; font-size: 12px; font-weight: bold; padding: 2px 5px; line-height: 1.3; word-wrap: break-word; min-height: 22px; }
         .receipt-half .fila-doble { display: flex; gap: 15px; width: 100%; }
-
         .receipt-half .bloques-totales-row { display: flex; gap: 10px; margin: 10px 0; align-items: center; }
         .receipt-half .bloque-total { display: flex; align-items: center; gap: 5px; flex: 1; }
-        .receipt-half .bloque-total label { font-weight: 700; font-size: 11px; color: #1e3a8a; white-space: nowrap; }
+        .receipt-half .bloque-total label { font-weight: 700; font-size: 11px; color: #1e3a8a; }
         .receipt-half .bloque-total input { width: 100%; border: 1px solid #94a3b8; background: #fef9c3; padding: 4px; font-weight: bold; text-align: right; font-size: 12px; }
-
         .receipt-half .control-row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; background: #f8fafc; padding: 6px; border: 1px dashed #cbd5e1; }
         .receipt-half .control-group { display: flex; align-items: center; gap: 5px; }
         .receipt-half .control-group label { font-weight: 700; font-size: 11px; color: #1e3a8a; }
         .receipt-half .control-group input[type="text"] { border: 1px solid #94a3b8; background: #fef9c3; padding: 3px 6px; font-weight: bold; font-size: 11px; }
-
         .receipt-half .tabla-impuestos { width: 100%; border-collapse: collapse; margin: 8px 0; }
         .receipt-half .tabla-impuestos th { background: #fef08a; border: 1px solid #000; padding: 4px; font-weight: 700; font-size: 10px; text-align: center; }
         .receipt-half .tabla-impuestos td { border: 1px solid #000; padding: 0; }
         .receipt-half .tabla-impuestos input { width: 100%; border: none; background: transparent; padding: 5px; text-align: center; font-weight: 700; font-size: 11px; }
         .receipt-half .tabla-impuestos td.highlight { background: #fef9c3; }
-
-        .receipt-half .firmas-doc { display: flex; justify-content: space-around; margin-top: auto; padding-bottom: 1.2cm; margin-top: 40px; }
+        .receipt-half .firmas-doc { display: flex; justify-content: space-around; margin-top: 40px; padding-bottom: 1.2cm; }
         .receipt-half .firma-block { width: 45%; text-align: center; }
         .receipt-half .firma-linea { border-top: 1px solid #000; width: 180px; margin: 0 auto 5px auto; }
         .receipt-half .firma-texto { font-weight: 700; font-size: 11px; color: #1f4e79; }
         .receipt-half .firma-nombre { font-size: 10px; color: #333; margin-top: 2px; font-weight: bold; }
-
-        /* SELLO DE AGUA */
         .watermark-anulado { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) rotate(-35deg); font-size: 80px; font-weight: 900; color: rgba(220, 38, 38, 0.25); border: 6px solid rgba(220, 38, 38, 0.25); padding: 10px 30px; border-radius: 10px; z-index: 1000; pointer-events: none; letter-spacing: 10px; }
 
-        /* BOTÓN DE IMPRESIÓN */
-        .no-print { text-align: center; padding: 20px; background: #cbd5e1; }
+        .no-print { text-align: center; padding: 16px; background: #cbd5e1; }
         .no-print button { padding: 10px 20px; background: #2563eb; color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 14px; }
-        
-        /* FORZAR MAYÚSCULAS EN TODO */
         body, div, span, p, h1, h2, h3, label, input, textarea, select, table, th, td { text-transform: uppercase; }
 
-        /* =========================================
-           ESTILOS PARA LA HOJA DE SOLICITUD
-           ========================================= */
-        .solicitud-page .header-doc { 
-            display: flex; 
-            justify-content: space-between; 
-            align-items: center; 
-            margin-bottom: 20px; 
-            border-bottom: 2px solid #1f4e79; 
-            padding-bottom: 10px; 
-            position: relative;
-        }
-        
-        .solicitud-page .logo-area { flex: 0 0 auto; display: flex; align-items: center; justify-content: flex-start; }
-        .solicitud-page .logo-area img { 
-            height: 65px; 
-            width: auto; 
-            max-width: 300px; 
-            object-fit: contain; 
-        }
-        .solicitud-page .logo-area h2 { margin: 0; font-size: 13px; font-weight: 800; color: #1f4e79; line-height: 1.1; text-align: left; }
-        
-        /* CENTRADO EXACTO RESPECTO A TODA LA HOJA */
-        .solicitud-page .titulo-area { 
-            position: absolute;
-            left: 50%;
-            transform: translateX(-50%);
-            text-align: center; 
-            white-space: nowrap; 
-        }
-        .solicitud-page .titulo-area h1 { margin: 0; font-size: 17px; font-weight: 800; letter-spacing: 0.5px; }
+        /* SOLICITUD */
+        .solicitud-page .header-doc { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #1f4e79; padding-bottom: 10px; position: relative; }
+        .solicitud-page .logo-area img { height: 65px; width: auto; max-width: 300px; object-fit: contain; }
+        .solicitud-page .titulo-area { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+        .solicitud-page .titulo-area h1 { margin: 0; font-size: 17px; font-weight: 800; }
         .solicitud-page .titulo-area h3 { margin: 2px 0 0 0; font-size: 14px; color: #dc2626; font-weight: bold; }
-        
-        .solicitud-page .monto-box { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; }
+        .solicitud-page .monto-box { display: flex; flex-direction: column; align-items: flex-end; }
         .solicitud-page .monto-box label { font-size: 10px; font-weight: bold; color: #475569; margin-bottom: 2px; }
-        .solicitud-page .monto-input-top { font-size: 18px; font-weight: 800; color: #000; border: 2px solid #facc15; background: #fef9c3; padding: 4px 10px; width: 120px; text-align: right; outline: none; }
-        
-        .solicitud-page .tabla-fecha { display: flex; gap: 15px; margin-bottom: 20px; align-items: flex-end; justify-content: flex-start; width: 100%; }
+        .solicitud-page .monto-input-top { font-size: 18px; font-weight: 800; color: #000; border: 2px solid #facc15; background: #fef9c3; padding: 4px 10px; width: 120px; text-align: right; }
+        .solicitud-page .tabla-fecha { display: flex; gap: 15px; margin-bottom: 20px; align-items: flex-end; width: 100%; }
         .solicitud-page .fecha-col { display: flex; flex-direction: column; align-items: center; }
-        .solicitud-page .fecha-col label { font-weight: 700; font-size: 10px; color: #1e3a8a; margin-bottom: 2px;}
-        .solicitud-page .fecha-col input { text-align: center; border: 1px solid #94a3b8; background: #fef9c3; padding: 3px; font-weight: bold; font-size: 11px; outline: none; width: 50px; }
+        .solicitud-page .fecha-col label { font-weight: 700; font-size: 10px; color: #1e3a8a; margin-bottom: 2px; }
+        .solicitud-page .fecha-col input { text-align: center; border: 1px solid #94a3b8; background: #fef9c3; padding: 3px; font-weight: bold; font-size: 11px; width: 50px; }
         .solicitud-page .fecha-col input.input-lugar { width: 130px; }
-        
         .solicitud-page .fila-doc { display: flex; align-items: flex-start; margin-bottom: 12px; width: 100%; }
-        .solicitud-page .fila-doc label { font-weight: 700; font-size: 11px; color: #1e3a8a; width: 110px; flex-shrink: 0; padding-top: 3px; white-space: nowrap; }
-        .solicitud-page .fila-doc input, .solicitud-page .fila-doc textarea { flex: 1; width: 100%; border: none; border-bottom: 1.5px dotted #333; background: transparent; font-size: 12px; font-weight: bold; padding: 2px 5px; outline: none; font-family: 'Segoe UI', sans-serif; min-height: 22px; box-sizing: border-box; line-height: 1.3; }
+        .solicitud-page .fila-doc label { font-weight: 700; font-size: 11px; color: #1e3a8a; width: 110px; flex-shrink: 0; padding-top: 3px; }
+        .solicitud-page .fila-doc input, .solicitud-page .fila-doc textarea { flex: 1; width: 100%; border: none; border-bottom: 1.5px dotted #333; background: transparent; font-size: 12px; font-weight: bold; padding: 2px 5px; min-height: 22px; box-sizing: border-box; }
         .solicitud-page .fila-doc textarea { resize: none; overflow: hidden; height: 22px; }
-        
         .solicitud-page .firmas-doc { display: flex; justify-content: space-around; margin-top: 40px; }
         .solicitud-page .firma-block { width: 40%; text-align: center; }
         .solicitud-page .firma-linea { border-top: 1px solid #000; width: 200px; margin: 0 auto 5px auto; }
         .solicitud-page .firma-texto { font-weight: 700; font-size: 11px; color: #1f4e79; }
-        .solicitud-page .firma-nombre { font-size: 10px; color: #333; margin-top: 2px; font-weight: bold;}
+        .solicitud-page .firma-nombre { font-size: 10px; color: #333; margin-top: 2px; font-weight: bold; }
 
         @media print {
-            body { background: #fff; }
-            .sheet { box-shadow: none; margin: 0; border: none; }
-            .no-print { display: none; }
-            .tabla-detalle thead { display: table-header-group; }
-            .tabla-detalle tr { page-break-inside: avoid; }
+            html, body { width: 21.59cm !important; margin: 0 !important; padding: 0 !important; background: #fff !important; }
+            .no-print { display: none !important; }
+            .sheet {
+                width: 21.59cm !important;
+                height: 27.94cm !important;
+                min-height: 27.94cm !important;
+                max-height: 27.94cm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: none !important;
+                overflow: hidden !important;
+            }
         }
     </style>
 </head>
 <body>
 
     <div class="no-print">
-        <button onclick="window.print()">🖨️ Imprimir PDF Combinado</button>
+        <button onclick="window.print()">🖨️ Imprimir PDF Combinado (Carta)</button>
         <p style="font-size: 12px; margin-top: 10px; color: #475569;">
-            <strong>Importante:</strong> En la ventana de impresión, selecciona <strong>Márgenes: Ninguno</strong> y <strong>Escala: 100%</strong>.
+            <strong>Importante:</strong> Papel <strong>Carta</strong>, <strong>Márgenes: Ninguno</strong> y <strong>Escala: 100%</strong>.
         </p>
     </div>
 
-    <!-- ================= HOJA 1: RENDICIÓN ================= -->
-    <div class="sheet">
-        <div class="full-page">
-            
-            <div class="header-doc-rend">
-                <div class="logo-area">
-                    {% if config_empresa.logo %}
-                        <img src="{{ config_empresa.logo.url }}" alt="Logo">
-                    {% else %}
-                        <h2>{{ config_empresa.nombre }}</h2>
-                    {% endif %}
-                </div>
+    <div id="rendicion-source" style="position: fixed; left: -9999px; top: 0; visibility: hidden;">
+        <div class="header-doc-rend">
+            <div class="logo-area">
+                {% if config_empresa.logo %}
+                    <img src="{{ config_empresa.logo.url }}" alt="Logo">
+                {% else %}
+                    <h2>{{ config_empresa.nombre }}</h2>
+                {% endif %}
             </div>
+            <div class="page-badge" data-page-label></div>
+        </div>
 
-            <div class="barra-titulo">RENDICIÓN DE FONDOS - {{ solicitud.numero_solicitud }}</div>
+        <div class="barra-titulo">RENDICIÓN DE FONDOS - {{ solicitud.numero_solicitud }}</div>
 
-            <table class="tabla-datos">
-                <tr><td class="label">LUGAR Y FECHA:</td><td class="value">SANTA CRUZ {{ solicitud.fecha_solicitud|date:"d \d\e F \d\e Y" }}</td></tr>
-                
+        <table class="tabla-datos">
+            <tr>
+                <td class="label">LUGAR Y FECHA:</td>
+                <td class="value" id="lbl_lugar_fecha_rendicion">SANTA CRUZ {{ solicitud.fecha_solicitud|date:"d \d\e F \d\e Y" }}</td>
+            </tr>
+            <tr>
+                <td class="label">DE:</td>
+                <td class="value">
+                    {% if solicitud.solicitante.first_name or solicitud.solicitante.last_name %}
+                        {{ solicitud.solicitante.first_name }} {{ solicitud.solicitante.last_name }}
+                    {% else %}
+                        {{ solicitud.rendido_de|default:solicitud.solicitante.username }}
+                    {% endif %}
+                </td>
+            </tr>
+            <tr><td class="label">A:</td><td class="value">{{ solicitud.rendido_a }}</td></tr>
+            <tr><td class="label">FECHA DE DESEMBOLSO:</td><td class="value">{{ solicitud.fecha_solicitud|date:"d/m/Y" }}</td></tr>
+            <tr><td class="label">Nº CHEQUE / TRANSF.:</td><td class="value">TRANSFERENCIA BANCARIA</td></tr>
+            <tr><td class="label">MONTO ASIGNADO:</td><td class="value">Bs. {{ solicitud.importe_solicitado }}</td></tr>
+        </table>
+
+        <table class="tabla-detalle">
+            <thead>
                 <tr>
-                    <td class="label">DE:</td>
-                    <td class="value">
-                        {% if solicitud.solicitante.first_name or solicitud.solicitante.last_name %}
-                            {{ solicitud.solicitante.first_name }} {{ solicitud.solicitante.last_name }}
-                        {% else %}
-                            {{ solicitud.rendido_de|default:solicitud.solicitante.username }}
-                        {% endif %}
-                    </td>
+                    <th width="30">Nº</th>
+                    <th width="70">FECHA</th>
+                    <th width="80">Nº RECIBO</th>
+                    <th width="70">Nº FACTURA</th>
+                    <th>DETALLE</th>
+                    <th width="80">TOTAL Bs.</th>
                 </tr>
+            </thead>
+            <tbody id="rendicion-rows-source">
+                {% for rec in recibos %}
+                <tr>
+                    <td class="center">{{ forloop.counter }}</td>
+                    <td class="center">{{ rec.fecha|date:"d/m/Y" }}</td>
+                    <td class="center">{{ rec.numero }}</td>
+                    <td class="center">{{ rec.factura_nro|default:"-" }}</td>
+                    <td>{{ rec.concepto }}</td>
+                    <td class="right">{{ rec.total_pagado|floatformat:2 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
 
-                <tr><td class="label">A:</td><td class="value">{{ solicitud.rendido_a }}</td></tr>
-                <tr><td class="label">FECHA DE DESEMBOLSO:</td><td class="value">{{ solicitud.fecha_solicitud|date:"d/m/Y" }}</td></tr>
-                <tr><td class="label">Nº CHEQUE / TRANSF.:</td><td class="value">TRASNFERENCIA BANCARIA</td></tr>
-                <tr><td class="label">MONTO ASIGNADO:</td><td class="value">Bs. {{ solicitud.importe_solicitado }}</td></tr>
-            </table>
-
-            <table class="tabla-detalle">
-                <thead>
-                    <tr>
-                        <th width="30">Nº</th>
-                        <th width="70">FECHA</th>
-                        <th width="80">Nº RECIBO</th>
-                        <th width="70">Nº FACTURA</th>
-                        <th>DETALLE</th>
-                        <th width="80">TOTAL Bs.</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for rec in recibos %}
-                    <tr>
-                        <td class="center">{{ forloop.counter }}</td>
-                        <td class="center">{{ rec.fecha|date:"d/m/Y" }}</td>
-                        <td class="center">{{ rec.numero }}</td>
-                        <td class="center">{{ rec.factura_nro|default:"-" }}</td>
-                        <td>{{ rec.concepto }}</td>
-                        <td class="right">{{ rec.total_pagado|floatformat:2 }}</td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-
+        <div id="rendicion-cierre-source" class="cierre-rendicion">
             <div class="totales-container">
                 <table class="tabla-totales">
                     <tr><td class="label-total">TOTAL GASTOS:</td><td class="monto-total">{{ total_gastado|floatformat:2 }}</td></tr>
@@ -373,14 +303,14 @@
                     <div class="firma-nombre-rend">{{ solicitud.rendido_a }}</div>
                 </div>
             </div>
-
         </div>
     </div>
 
-    <!-- ================= HOJA 2: SOLICITUD DE FONDOS ================= -->
+    <div id="rendicion-pages"></div>
+
+    <!-- SOLICITUD DE FONDOS -->
     <div class="sheet solicitud-page">
         <div class="full-page">
-            
             <div class="header-doc">
                 <div class="logo-area">
                     {% if config_empresa.logo %}
@@ -445,15 +375,13 @@
         </div>
     </div>
 
-    <!-- ================= HOJA 3 en adelante: RECIBOS ================= -->
+    <!-- RECIBOS -->
     {% for rec in recibos %}
-        
         {% if forloop.counter0|divisibleby:2 %}
             <div class="sheet">
         {% endif %}
 
             <div class="receipt-half">
-                
                 {% if rec.estado == 'anulado' %}
                     <div class="watermark-anulado">ANULADO</div>
                 {% endif %}
@@ -466,13 +394,11 @@
                             <h2>{{ config_empresa.nombre }}</h2>
                         {% endif %}
                     </div>
-                    
                     <div class="titulo-area">
                         <h1>RECIBO - PAGOS</h1>
                         <h3>{{ rec.numero }}</h3>
                         <div class="etiqueta">ORIGINAL</div>
                     </div>
-
                     <div class="monto-box">
                         <label>MONTO PAGADO</label>
                         <div class="monto-input-top">{{ rec.total_pagado }}</div>
@@ -509,29 +435,14 @@
                     </div>
 
                     <div class="bloques-totales-row">
-                        <div class="bloque-total">
-                            <label>A cuenta:</label>
-                            <input type="text" value="{{ rec.total_bruto }}" readonly>
-                        </div>
-                        <div class="bloque-total">
-                            <label>Saldo:</label>
-                            <input type="text" value="0.00" readonly>
-                        </div>
-                        <div class="bloque-total">
-                            <label>Total:</label>
-                            <input type="text" value="{{ rec.total_pagado }}" readonly>
-                        </div>
+                        <div class="bloque-total"><label>A cuenta:</label><input type="text" value="{{ rec.total_bruto }}" readonly></div>
+                        <div class="bloque-total"><label>Saldo:</label><input type="text" value="0.00" readonly></div>
+                        <div class="bloque-total"><label>Total:</label><input type="text" value="{{ rec.total_pagado }}" readonly></div>
                     </div>
 
                     <div class="control-row">
-                        <div class="control-group">
-                            <label>Factura N°:</label>
-                            <input type="text" value="{{ rec.factura_nro|default:'-' }}" readonly>
-                        </div>
-                        <div class="control-group">
-                            <label>Retención:</label>
-                            <input type="text" value="{{ rec.get_tipo_retencion_display }}" readonly>
-                        </div>
+                        <div class="control-group"><label>Factura N°:</label><input type="text" value="{{ rec.factura_nro|default:'-' }}" readonly></div>
+                        <div class="control-group"><label>Retención:</label><input type="text" value="{{ rec.get_tipo_retencion_display }}" readonly></div>
                     </div>
 
                     <table class="tabla-impuestos">
@@ -562,28 +473,23 @@
                         <div class="firma-nombre">{{ rec.nit_ci }}</div>
                     </div>
                 </div>
-
             </div>
 
         {% if forloop.counter|divisibleby:2 or forloop.last %}
             </div>
         {% endif %}
-
     {% endfor %}
 
-    <!-- SCRIPT PARA CONVERTIR EL MONTO A LETRAS -->
     <script>
         function numeroALetras(num) {
             const unidades = ['', 'UNO', 'DOS', 'TRES', 'CUATRO', 'CINCO', 'SEIS', 'SIETE', 'OCHO', 'NUEVE'];
             const decenas = ['', 'DIEZ', 'VEINTE', 'TREINTA', 'CUARENTA', 'CINCUENTA', 'SESENTA', 'SETENTA', 'OCHENTA', 'NOVENTA'];
             const centenas = ['', 'CIENTO', 'DOSCIENTOS', 'TRESCIENTOS', 'CUATROCIENTOS', 'QUINIENTOS', 'SEISCIENTOS', 'SETECIENTOS', 'OCHOCIENTOS', 'NOVECIENTOS'];
-            
-            let entero = Math.floor(num); 
+            let entero = Math.floor(num);
             let centavos = Math.round((num - entero) * 100);
-            
             function convertir(n) {
-                if (n === 0) return "CERO"; 
-                if (n < 10) return unidades[n]; 
+                if (n === 0) return "CERO";
+                if (n < 10) return unidades[n];
                 if (n < 20) { const esp = ['DIEZ', 'ONCE', 'DOCE', 'TRECE', 'CATORCE', 'QUINCE', 'DIECISEIS', 'DIECISIETE', 'DIECIOCHO', 'DIECINUEVE']; return esp[n - 10]; }
                 if (n < 100) { let dec = Math.floor(n / 10); let uni = n % 10; return decenas[dec] + (uni > 0 ? " Y " + unidades[uni] : ""); }
                 if (n < 1000) { let cen = Math.floor(n / 100); let resto = n % 100; return (n === 100 ? "CIEN" : centenas[cen]) + (resto > 0 ? " " + convertir(resto) : ""); }
@@ -593,18 +499,126 @@
             return `${convertir(entero)} ${centavos.toString().padStart(2, '0')}/100 BOLIVIANOS`.toUpperCase();
         }
 
+        function aplicarFechaRendicionDesdeURL() {
+            const params = new URLSearchParams(window.location.search);
+            const fechaRend = params.get('fecha_rendicion');
+            if (fechaRend && /^\d{4}-\d{2}-\d{2}$/.test(fechaRend)) {
+                const [anio, mes, dia] = fechaRend.split('-');
+                const meses = [
+                    'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+                    'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+                ];
+                const mesTexto = meses[parseInt(mes, 10) - 1] || '';
+                const elFecha = document.getElementById('lbl_lugar_fecha_rendicion');
+                if (elFecha) {
+                    elFecha.textContent = `SANTA CRUZ ${parseInt(dia, 10)} DE ${mesTexto} DE ${anio}`;
+                }
+            }
+        }
+
+        function paginarRendicionCarta() {
+            const container = document.getElementById('rendicion-pages');
+            const sourceRows = Array.from(document.querySelectorAll('#rendicion-rows-source tr'));
+            const cierreTemplate = document.getElementById('rendicion-cierre-source');
+            const headerHtml = document.querySelector('#rendicion-source .header-doc-rend').outerHTML;
+            const tituloHtml = document.querySelector('#rendicion-source .barra-titulo').outerHTML;
+            const datosHtml = document.querySelector('#rendicion-source .tabla-datos').outerHTML;
+            const theadHtml = document.querySelector('#rendicion-source .tabla-detalle thead').outerHTML;
+
+            const cierreHeight = cierreTemplate ? Math.ceil(cierreTemplate.getBoundingClientRect().height) + 20 : 180;
+            container.innerHTML = '';
+
+            function crearHoja(incluirDatos, incluirTabla, pageNum) {
+                const sheet = document.createElement('div');
+                sheet.className = 'sheet';
+                const full = document.createElement('div');
+                full.className = 'full-page';
+
+                full.insertAdjacentHTML('beforeend', headerHtml);
+                if (incluirDatos) {
+                    full.insertAdjacentHTML('beforeend', tituloHtml);
+                    full.insertAdjacentHTML('beforeend', datosHtml);
+                }
+
+                let tbody = null;
+                let table = null;
+                if (incluirTabla) {
+                    table = document.createElement('table');
+                    table.className = 'tabla-detalle';
+                    table.insertAdjacentHTML('beforeend', theadHtml);
+                    tbody = document.createElement('tbody');
+                    table.appendChild(tbody);
+                    full.appendChild(table);
+                }
+
+                sheet.appendChild(full);
+                container.appendChild(sheet);
+
+                const badge = sheet.querySelector('[data-page-label]');
+                if (badge) badge.textContent = `HOJA ${pageNum}`;
+
+                return { sheet, full, table, tbody };
+            }
+
+            let pages = [];
+            let pageNum = 1;
+            let current = crearHoja(true, true, pageNum);
+            pages.push(current);
+
+            for (const row of sourceRows) {
+                const clone = row.cloneNode(true);
+                current.tbody.appendChild(clone);
+
+                const fullRect = current.full.getBoundingClientRect();
+                const tableRect = current.table.getBoundingClientRect();
+
+                if (tableRect.bottom > fullRect.bottom - 14 && current.tbody.children.length > 1) {
+                    current.tbody.removeChild(clone);
+                    pageNum += 1;
+                    current = crearHoja(false, true, pageNum);
+                    pages.push(current);
+                    current.tbody.appendChild(clone);
+                }
+            }
+
+            if (cierreTemplate) {
+                const last = pages[pages.length - 1];
+                const fullRect = last.full.getBoundingClientRect();
+                const tableRect = last.table ? last.table.getBoundingClientRect() : fullRect;
+                const remaining = (fullRect.bottom - 14) - tableRect.bottom;
+
+                const cierreClone = cierreTemplate.cloneNode(true);
+                if (remaining >= cierreHeight) {
+                    last.full.appendChild(cierreClone);
+                } else {
+                    pageNum += 1;
+                    const extra = crearHoja(false, false, pageNum);
+                    extra.full.appendChild(cierreClone);
+                    pages.push(extra);
+                }
+            }
+
+            pages.forEach((p, idx) => {
+                const badge = p.sheet.querySelector('[data-page-label]');
+                if (badge) badge.textContent = `HOJA ${idx + 1} DE ${pages.length}`;
+            });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
+            aplicarFechaRendicionDesdeURL();
+
             document.querySelectorAll('.literal-monto').forEach(elemento => {
                 let montoStr = elemento.getAttribute('data-monto') || "0";
                 let monto = parseFloat(montoStr.replace(',', '.')) || 0;
                 elemento.textContent = numeroALetras(monto);
             });
-
             document.querySelectorAll('.literal-monto-sol').forEach(elemento => {
                 let montoStr = elemento.getAttribute('data-monto') || "0";
                 let monto = parseFloat(montoStr.replace(',', '.')) || 0;
                 elemento.value = numeroALetras(monto);
             });
+
+            paginarRendicionCarta();
         });
     </script>
 </body>

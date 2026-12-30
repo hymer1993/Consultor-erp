@@ -1,5 +1,9 @@
-from django.db import models
+from django.db import models, transaction
 from django.utils import timezone
+
+
+def anio_actual():
+    return timezone.localdate().year
 
 
 class ControlCorrespondencia(models.Model):
@@ -16,7 +20,7 @@ class ControlCorrespondencia(models.Model):
         default='COBRO',
         verbose_name="Tipo de Documento",
     )
-    gestion = models.IntegerField(default=timezone.now().year, verbose_name="Gestión")
+    gestion = models.IntegerField(default=anio_actual, verbose_name="Gestión")
     numero = models.IntegerField(editable=False, null=True, blank=True, verbose_name="Nro Correlativo")
     unidad_cites = models.CharField(max_length=50, default="GG/BT&A/OF.", verbose_name="Unidad / CITES")
 
@@ -43,10 +47,34 @@ class ControlCorrespondencia(models.Model):
         verbose_name="Monto (Bs)",
     )
 
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["gestion", "numero"],
+                name="unique_correlativo_por_gestion",
+            )
+        ]
+
     def save(self, *args, **kwargs):
+        if not self.gestion:
+            fecha_ref = self.fecha
+            if hasattr(fecha_ref, "year"):
+                self.gestion = fecha_ref.year
+            else:
+                self.gestion = timezone.localdate().year
+
         if not self.pk:
-            ultimo = ControlCorrespondencia.objects.filter(gestion=self.gestion).order_by('-numero').first()
-            self.numero = (ultimo.numero + 1) if ultimo and ultimo.numero else 1
+            with transaction.atomic():
+                ultimo = (
+                    ControlCorrespondencia.objects.select_for_update()
+                    .filter(gestion=self.gestion)
+                    .order_by("-numero")
+                    .first()
+                )
+                self.numero = (ultimo.numero + 1) if ultimo and ultimo.numero else 1
+                super().save(*args, **kwargs)
+                return
+
         super().save(*args, **kwargs)
 
     def __str__(self):

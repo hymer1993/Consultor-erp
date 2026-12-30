@@ -280,6 +280,8 @@ def crear_correspondencia(request):
         form = CorrespondenciaForm(request.POST, request.FILES)
         if form.is_valid():
             nueva_carta = form.save(commit=False)
+            fecha_ref = nueva_carta.fecha or hoy
+            nueva_carta.gestion = fecha_ref.year
             if nueva_carta.numero_factura:
                 nueva_carta.numero_factura = limpiar_numero_factura(nueva_carta.numero_factura)
             if nueva_carta.objeto:
@@ -300,6 +302,7 @@ def crear_correspondencia(request):
         else:
             form = CorrespondenciaForm()
     return render(request, "correspondencia/crear.html", {"form": form, "clientes": clientes_habilitados})
+
 
 def listas_predefinidas_acta(request):
     if request.method == "POST":
@@ -363,6 +366,8 @@ def listas_predefinidas_acta(request):
         "correspondencia/listas_predefinidas.html",
         {"plantillas": plantillas},
     )
+
+
 def crear_acta_entrega(request):
     """Crea un Acta de Entrega con correlativo automático y datos autocompletados desde Cliente."""
     clientes = Cliente.objects.all().order_by("razon_social")
@@ -392,6 +397,7 @@ def crear_acta_entrega(request):
         with transaction.atomic():
             carta = ControlCorrespondencia.objects.create(
                 tipo_carta="ACTA_ENTREGA",
+                gestion=fecha_acta.year,
                 fecha=fecha_acta,
                 destino=razon_social,
                 nit=nit,
@@ -528,6 +534,8 @@ def editar_acta_entrega(request, carta_id):
             "editando": True,
         },
     )
+
+
 def ver_acta_entrega(request, carta_id):
     """Muestra el Acta de Entrega en vista previa membretada lista para imprimir."""
     carta = get_object_or_404(ControlCorrespondencia, id=carta_id)
@@ -787,6 +795,7 @@ def generacion_masiva(request):
 
                 nueva_carta = ControlCorrespondencia.objects.create(
                     tipo_carta=tipo_carta,
+                    gestion=fecha_carta_obj.year,
                     fecha=fecha_carta_obj,
                     destino=cliente.razon_social,
                     nit=cliente.nit,
