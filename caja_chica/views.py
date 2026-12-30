@@ -698,7 +698,10 @@ def rendicion_fondos(request):
 
     if sol_id:
         solicitud_sel = get_object_or_404(SolicitudCajaChica, id=sol_id)
-        recibos_vinculados = ReciboCajaChica.objects.filter(solicitud=solicitud_sel).order_by('fecha')
+        recibos_vinculados = sorted(
+            ReciboCajaChica.objects.filter(solicitud=solicitud_sel),
+            key=lambda r: (_extraer_secuencia(r.numero, 0), r.id),
+        )
         total_gastado = sum((r.total_pagado for r in recibos_vinculados), Decimal('0.00'))
         saldo_ant = solicitud_sel.saldo_anterior or Decimal('0.00')
         prestamo = solicitud_sel.prestamo_tercero or Decimal('0.00')
@@ -724,7 +727,10 @@ def rendicion_fondos(request):
 @login_required
 def imprimir_rendicion_completa(request, sol_id):
     solicitud = get_object_or_404(SolicitudCajaChica, id=sol_id)
-    recibos = ReciboCajaChica.objects.filter(solicitud=solicitud).order_by('fecha')
+    recibos = sorted(
+        ReciboCajaChica.objects.filter(solicitud=solicitud),
+        key=lambda r: (_extraer_secuencia(r.numero, 0), r.id),
+    )
     total_gastado = sum((r.total_pagado for r in recibos), Decimal('0.00'))
     saldo_ant = solicitud.saldo_anterior or Decimal('0.00')
     prestamo = solicitud.prestamo_tercero or Decimal('0.00')
@@ -746,8 +752,14 @@ def vincular_recibos(request, sol_id):
         messages.error(request, "Esta solicitud ya está cerrada.")
         return redirect(f'/caja-chica/rendicion/?id_sol={solicitud.id}')
 
-    todos_recibos = ReciboCajaChica.objects.all().order_by('-fecha')
-    recibos_vinculados = ReciboCajaChica.objects.filter(solicitud=solicitud).order_by('-fecha')
+    todos_recibos = sorted(
+        ReciboCajaChica.objects.all(),
+        key=lambda r: (_extraer_secuencia(r.numero, 0), r.id),
+    )
+    recibos_vinculados = sorted(
+        ReciboCajaChica.objects.filter(solicitud=solicitud),
+        key=lambda r: (_extraer_secuencia(r.numero, 0), r.id),
+    )
 
     if request.method == 'POST':
         recibo_id = request.POST.get('recibo_id')
@@ -842,7 +854,10 @@ def cartas_cobro_dashboard(request, carta_id=None):
 
     if carta_id:
         carta_sel = get_object_or_404(CartaCobro, id=carta_id)
-        recibos = ReciboCajaChica.objects.filter(carta_cobro=carta_sel).order_by('fecha', 'id')
+        recibos = sorted(
+            ReciboCajaChica.objects.filter(carta_cobro=carta_sel),
+            key=lambda r: (_extraer_secuencia(r.numero, 0), r.id),
+        )
         cliente = carta_sel.cliente
 
         f = carta_sel.correspondencia.fecha if carta_sel.correspondencia else carta_sel.fecha_emision
